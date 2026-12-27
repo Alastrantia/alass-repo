@@ -1,0 +1,3 @@
+#!/bin/bash
+# ssh.sh "command": run it on the iPhone over USB, or over Wi-Fi with PHONE=<its address> (key: tools/ssh-key.sh)
+exec perl -e 'alarm shift; exec @ARGV' "${T:-40}" ssh -p "$([ -n "${PHONE:-}" ] && echo 22 || echo 2222)" -i ~/.ssh/iphone4_rsa -o IdentitiesOnly=yes -o BatchMode=yes -o ControlPath=none -o ConnectTimeout=8 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa -o KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group1-sha1 -o Ciphers=+aes128-cbc root@"${PHONE:-127.0.0.1}" "$@"

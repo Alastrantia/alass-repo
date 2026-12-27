@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Build the packages of this repository.
+
+    ./build                     build all packages
+    ./build airpods wpa3fix     build these packages
+    ./build airpods --install   build a package, then install it on the phone
+    ./build tonearm --dev       build Tonearm with the test server (see tests/phone)
+    ./build airpods --private   use your own pictures from res.local (see packages/airpods/art/make.py)
+
+The results are in out/. You must have the Xcode Command Line Tools and `ldid` (brew install ldid).
+"""
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "tools"))
+import package  # noqa: E402
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("names", nargs="*", metavar="package")
+    parser.add_argument("--install", action="store_true", help="install the packages on the phone")
+    parser.add_argument("--dev", action="store_true", help="include the test server")
+    parser.add_argument("--private", action="store_true", help="use the pictures in the .local folders")
+    options = parser.parse_args()
+    for name in options.names or package.all_names():
+        result = package.Package(name, dev=options.dev, private=options.private)
+        result.build()
+        if options.install:
+            result.install()
