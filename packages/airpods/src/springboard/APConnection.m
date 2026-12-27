@@ -122,6 +122,7 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     BOOL isSimulated = !_address;
     if (isSimulated && !self.didJustStart) {
         _wantsPopup = YES;
+        _connectTime = CFAbsoluteTimeGetCurrent();
         APPreloadImages(_pods.product);
     }
     [_pods sayHello];
@@ -178,7 +179,7 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     if (CFAbsoluteTimeGetCurrent() - _connectTime > MaximumScreenWait) return; // too late
     // The lock screen appears first.
     After(.4, ^{
-        if (_address) [APPopup showPods:_pods];
+        if (_address || _pods.isOpen) [APPopup showPods:_pods];
     });
 }
 
