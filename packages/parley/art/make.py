@@ -16,14 +16,14 @@ import leather  # noqa: E402
 import paper  # noqa: E402
 import signs  # noqa: E402
 
-PRLTS = {'leather': leather.draw, 'paper': paper.draw, 'bubbles': bubbles.draw, 'signs': signs.draw,
+PARTS = {'leather': leather.draw, 'paper': paper.draw, 'bubbles': bubbles.draw, 'signs': signs.draw,
          'icon': icon.draw, 'launch': launch.draw}
 
 
 def main():
     """Draw the parts that the command line names."""
-    for part in sys.argv[1:] or PRLTS:
-        PRLTS[part]()
+    for part in sys.argv[1:] or PARTS:
+        PARTS[part]()
         print(part, 'ok')
 
 

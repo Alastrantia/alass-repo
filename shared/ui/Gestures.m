@@ -3,12 +3,12 @@
 #import <objc/runtime.h>
 
 // Stands between the recognizer and the target. The recognizer keeps it.
-@interface LinenGestureTarget : NSObject
+@interface AlassGestureTarget : NSObject
 @property (nonatomic, weak) id target;
 @property (nonatomic) SEL action;
 @end
 
-@implementation LinenGestureTarget
+@implementation AlassGestureTarget
 - (void)recognized:(UIGestureRecognizer *)recognizer {
     id target = self.target;
     if (target) ((void (*)(id, SEL, id))objc_msgSend)(target, self.action, recognizer);
@@ -18,7 +18,7 @@
 static char Between; // the key of the associated object
 
 id AddGesture(UIView *view, Class kind, id target, SEL action) {
-    LinenGestureTarget *between = [LinenGestureTarget new];
+    AlassGestureTarget *between = [AlassGestureTarget new];
     between.target = target;
     between.action = action;
     UIGestureRecognizer *recognizer = [[kind alloc] initWithTarget:between

@@ -3,9 +3,9 @@
 You do not need an iPhone for most of these tests. You need a Mac with the command line tools (`xcode-select --install`) and Python 3.11 or newer.
 
 ```sh
-python3 -m venv ~/.venvs/linen
-~/.venvs/linen/bin/pip install -r tests/requirements.txt
-export PYTHON=~/.venvs/linen/bin/python
+python3 -m venv ~/.venvs/alass-repo
+~/.venvs/alass-repo/bin/pip install -r tests/requirements.txt
+export PYTHON=~/.venvs/alass-repo/bin/python
 
 ./test             # unit, firmware and screens, approximately one minute
 ./test unit        # one group

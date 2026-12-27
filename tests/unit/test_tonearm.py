@@ -30,8 +30,8 @@ def core(tmp_path_factory):
     program = compile_for_mac("tonearm_core", ["tests/unit/programs/tonearm_core.m", *sources], "-fsanitize=address",
                               "-lz", *frameworks, headers=[*folders, "tests/unit/programs"])
     server = youtube_server.start()
-    core = JSONProgram(program, tmp_path_factory.mktemp("tonearm"), LINEN_SERVER=str(server.server_port),
-                       LINEN_CLIENTS=str(ROOT / "packages/tonearm/res/clients.plist"))
+    core = JSONProgram(program, tmp_path_factory.mktemp("tonearm"), ALASS_SERVER=str(server.server_port),
+                       ALASS_CLIENTS=str(ROOT / "packages/tonearm/res/clients.plist"))
     core.server = server
     yield core
     core.stop()

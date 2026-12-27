@@ -10,9 +10,9 @@ void PRLBackground(dispatch_block_t work) {
 
 NSString *PRLDataPath(NSString *name) {
     NSString *home = NSHomeDirectory();
-#ifdef LINEN_DEV
+#ifdef ALASS_DEV
     // Tests on the Mac keep their files out of the real home folder.
-    const char *testHome = getenv("LINEN_HOME");
+    const char *testHome = getenv("ALASS_HOME");
     if (testHome) home = @(testHome);
 #endif
     // An app from a .deb has no home folder of its own. So the name of the app is part of the path.

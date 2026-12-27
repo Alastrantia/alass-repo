@@ -8,7 +8,7 @@ from pathlib import Path
 
 from package import ROOT
 
-CACHE = Path.home() / "Library/Caches/linen/unit"
+CACHE = Path.home() / "Library/Caches/alass-repo/unit"
 
 
 def compile_for_mac(name, sources, *flags, headers=()):
@@ -19,7 +19,7 @@ def compile_for_mac(name, sources, *flags, headers=()):
     files = [ROOT / source for source in sources]
     inputs = files + [path for folder in {*headers, *(file.parent for file in files)}
                       for path in (ROOT / folder).glob("*.h")]
-    command = ["clang", "-g", "-O1", "-Wall", "-Wno-deprecated-declarations", "-DLINEN_DEV", "-fobjc-arc",
+    command = ["clang", "-g", "-O1", "-Wall", "-Wno-deprecated-declarations", "-DALASS_DEV", "-fobjc-arc",
                f"-I{ROOT / 'shared'}", *(f"-I{ROOT / folder}" for folder in headers), *files, *flags]
     key = hashlib.sha256(repr(command).encode()).hexdigest()[:8]  # a change of the flags compiles again
     output = CACHE / f"{name}-{key}"
@@ -37,7 +37,7 @@ class JSONProgram:
 
     def __init__(self, program, home, **environment):
         self.program, self.home, self.log = program, home, home / "log.txt"
-        self.environment = {**os.environ, "LINEN_HOME": str(home), **environment}
+        self.environment = {**os.environ, "ALASS_HOME": str(home), **environment}
         self.process = None
 
     def start(self):

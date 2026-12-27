@@ -1,19 +1,19 @@
-<p align="center"><img src="brand/banner.jpg" alt="Linen: modern features for iOS 6"></p>
+<p align="center"><a href="INSTALL.md"><img src="brand/banner.webp" alt="alass repo: apps and tweaks for iOS 6"></a></p>
 
-Linen gives an old iPhone some of the features of a new one. You can use it on a jailbroken iPhone 4, iPhone 4S or iPhone 5 with iOS 6.
+<p align="center">
+<a href="packages/tonearm"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tiles/tonearm-dark.png"><img src="brand/tiles/tonearm-light.png" width="285" alt="Tonearm: YouTube on a turntable"></picture></a>
+<a href="packages/parley"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tiles/parley-dark.png"><img src="brand/tiles/parley-light.png" width="250" alt="Parley: a chat app for Claude"></picture></a>
+<a href="packages/airpods"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tiles/airpods-dark.png"><img src="brand/tiles/airpods-light.png" width="270" alt="AirPods: batteries and noise control"></picture></a>
+<a href="packages/airplayfix"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tiles/airplayfix-dark.png"><img src="brand/tiles/airplayfix-light.png" width="280" alt="AirPlayFix: music on new AirPlay speakers"></picture></a>
+<a href="packages/wpa3fix"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tiles/wpa3fix-dark.png"><img src="brand/tiles/wpa3fix-light.png" width="270" alt="WPA3Fix: Wi-Fi with WPA2 and WPA3"></picture></a>
+</p>
 
-| | | |
-| :-: | --- | --- |
-| <a href="packages/tonearm"><img src="packages/tonearm/icon.png" width="64" alt=""></a> | **[Tonearm](packages/tonearm)** | A music player with a turntable. It plays and downloads songs from YouTube. |
-| <a href="packages/parley"><img src="packages/parley/icon.png" width="64" alt=""></a> | **[Parley](packages/parley)** | A chat app for the Claude API. |
-| <a href="packages/airpods"><img src="packages/airpods/icon.png" width="64" alt=""></a> | **[AirPods](packages/airpods)** | Shows the batteries of AirPods and changes their noise control. |
-| <a href="packages/airplayfix"><img src="packages/airplayfix/icon.png" width="64" alt=""></a> | **[AirPlayFix](packages/airplayfix)** | Plays music on new AirPlay speakers, such as the HomePod. |
-| <a href="packages/wpa3fix"><img src="packages/wpa3fix/icon.png" width="64" alt=""></a> | **[WPA3Fix](packages/wpa3fix)** | Connects to Wi-Fi networks that use WPA2 and WPA3 together. |
+These packages give an old iPhone some of the features of a new one. They are for a jailbroken iPhone 4, iPhone 4S or iPhone 5 with iOS 6. Touch an icon to read more.
 
 ## Install
 
 1. Open Cydia. Touch **Sources**, **Edit**, **Add**.
-2. Type `https://alastrantia.github.io/linen/`.
+2. Type `https://alastrantia.github.io/alass-repo/`.
 3. Open the new source and install the packages that you want.
 
 [INSTALL.md](INSTALL.md) shows the other ways, and helps if Cydia shows an error.
@@ -26,4 +26,4 @@ Linen gives an old iPhone some of the features of a new one. You can use it on a
 
 All packages work on an iPhone 4 with iOS 6.1.3. For the iPhone 4S and the iPhone 5, there are only automatic tests: nobody used the packages on these phones yet.
 
-Linen is not from Apple, Anthropic or Google.
+This repo is not from Apple, Anthropic or Google.

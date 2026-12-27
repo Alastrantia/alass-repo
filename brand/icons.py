@@ -1,6 +1,6 @@
-"""Draws the icon of Linen and the icons of the tweaks. For the apps, it uses the pictures from packages/*/art.
+"""Makes the icon of the repo and the icons of the tweaks. For the apps, it uses the pictures from packages/*/art.
 
-Usage: icons.py [linen] [airpods] [airplayfix] [wpa3fix] [apps]
+Usage: icons.py [repo] [airpods] [airplayfix] [wpa3fix] [apps]
 """
 import sys
 from pathlib import Path
@@ -14,9 +14,9 @@ sys.path[:0] = [str(ROOT / "shared/art"), str(ROOT / "packages/airpods/art")]
 
 import products  # noqa: E402
 from glyphs import glyph, polygons  # noqa: E402
-from kit import (add_light, circle_distance, clear, coverage, gradient, grid, inner_shadow, multiply,  # noqa: E402
+from kit import (add_light, circle_distance, coverage, gradient, grid, inner_shadow, multiply,  # noqa: E402
                  paint, rounded_rect_distance, shift, solid)
-from materials import brushed, linen, turned  # noqa: E402
+from materials import brushed, linen  # noqa: E402
 
 N = 1024
 CORNER = .175 * N
@@ -53,54 +53,11 @@ def cloth(color, amount):
     return large.astype(np.float32)
 
 
-# ---- Linen: the sign of the home button, sewn on the dark cloth of iOS 6 ----
-
-def satin(picture, distance, across, along, width):
-    """Sew a wide seam: threads side by side, each one with its own light."""
-    mask = coverage(distance)
-    paint(picture, "#000000", gaussian_filter(shift(mask, 0, 16), 13), .6)
-    paint(picture, "#000000", gaussian_filter(shift(mask, 0, 4), 3), .5)
-    thread = .5 + .5 * np.cos(2 * np.pi * along / 11)
-    height = np.sqrt(np.clip(1 - (across / (width / 2)) ** 2, 0, 1))  # the seam is thick in the middle
-    seam = solid(N, N, "#f1ede2")
-    multiply(seam, (.62 + .27 * height + .11 * thread * height).astype(np.float32))
-    paint(picture, seam, mask)
-    inner_shadow(picture, mask, 5, 2, "#ffffff", .5)
-    return inner_shadow(picture, mask, -6, 4, "#5c5340", .5)
-
-
-def draw_linen():
-    picture = light_from_above(cloth("#4a4f59", .085), .13, .7)
-    half, radius, width = 210, 92, 62
-    ring = rounded_rect_distance(N, N, N / 2 - half, N / 2 - half, N / 2 + half, N / 2 + half, radius)
-    x, y = grid(N, N)
-    x, y = x - N / 2, y - N / 2
-    # The threads lie across the seam. `along` counts them: straight on the sides, in a fan at the corners.
-    corner = half - radius
-    in_corner = (np.abs(x) > corner) & (np.abs(y) > corner)
-    angle = np.arctan2(np.abs(y) - corner, np.abs(x) - corner)
-    along = np.where(in_corner, corner + angle * radius, np.where(np.abs(x) > np.abs(y), np.abs(y), np.abs(x)))
-    satin(picture, np.abs(ring) - width / 2, ring, along + ring * .35, width)
-
-    # A line of small stitches along the edge of the cloth
-    inset, length, gap, thickness = 78, 40, 26, 11
-    edge = rounded_rect_distance(N, N, inset, inset, N - inset, N - inset, CORNER - inset / 2)
-    straight = N / 2 - inset - (CORNER - inset / 2)
-    in_corner = (np.abs(x) > straight) & (np.abs(y) > straight)
-    side = np.where(np.abs(x) > np.abs(y), y, x)
-    turn = np.arctan2(np.abs(y) - straight, np.abs(x) - straight)
-    fan = CORNER - inset / 2
-    count = round(2 * straight / (length + gap))
-    period = 2 * straight / count
-    part = fan * np.pi / 2 / 3  # three stitches at each corner
-    position = np.where(in_corner, np.abs(turn * fan % part - part / 2),
-                        np.abs((side + straight) % period - period / 2))
-    ends = np.maximum(position - (length - thickness) / 2, 0)
-    stitches = coverage(np.hypot(ends, edge) - thickness / 2)
-    multiply(picture, (1 - .22 * np.exp(-(edge / 12) ** 2)).astype(np.float32))
-    paint(picture, "#000000", gaussian_filter(shift(stitches, 0, 5), 3), .6)
-    paint(picture, gradient(N, N, [(0, "#c9ccd2"), (1, "#9a9ea7")]), stitches)
-    save(bevel(picture), "brand/linen.png")
+def draw_repo():
+    """The home button of an iPhone 4, from scenes.py."""
+    with Image.open(ROOT / "brand/renders/repo.jpg") as render:
+        picture = np.dstack([np.asarray(render, np.float32) / 255, np.ones((N, N), np.float32)])
+    save(bevel(picture), "brand/icon.png")
 
 
 # ---- the tweaks ----
@@ -177,7 +134,7 @@ def copy_app_icons():
         save(np.asarray(large, np.float32) / 255, f"packages/{name}/icon.png")
 
 
-ICONS = {"linen": draw_linen, "airpods": draw_airpods, "airplayfix": draw_airplayfix, "wpa3fix": draw_wpa3fix,
+ICONS = {"repo": draw_repo, "airpods": draw_airpods, "airplayfix": draw_airplayfix, "wpa3fix": draw_wpa3fix,
          "apps": copy_app_icons}
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ import sdk
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 TWEAK_FOLDER = "Library/MobileSubstrate/DynamicLibraries"
-SITE = "https://alastrantia.github.io/linen"
+SITE = "https://alastrantia.github.io/alass-repo"
 
 # -marm: the current Apple linker loses the Thumb bit in function pointers. ARM code has no such bit.
 COMPILE = ["-target", "armv7-apple-ios6.0", "-marm", "-Os", "-Wall",
@@ -72,8 +72,8 @@ class Package:
     def install(self):
         """Copy the .deb to the phone and install it there."""
         ssh = ROOT / "tools/phone/ssh.sh"
-        run(ssh, "cat > /tmp/linen.deb", stdin=self.deb.open("rb"))
-        run(ssh, "dpkg -i /tmp/linen.deb && rm /tmp/linen.deb")
+        run(ssh, "cat > /tmp/alass.deb", stdin=self.deb.open("rb"))
+        run(ssh, "dpkg -i /tmp/alass.deb && rm /tmp/alass.deb")
 
     # ---- the parts of a package ----
 
@@ -116,7 +116,7 @@ class Package:
 
     def _icon_for_cydia(self):
         """Cydia shows the icon of a package only if it is a file on the phone. An app has one already."""
-        icon = self.root / "Library/Linen" / f"{self.name}.png"
+        icon = self.root / "Library/Alass" / f"{self.name}.png"
         icon.parent.mkdir(parents=True)
         run("sips", "-z", 128, 128, self.source / "icon.png", "--out", icon, stdout=subprocess.DEVNULL)
 
@@ -155,7 +155,7 @@ class Package:
         output = self.work / "objects" / source.relative_to(ROOT).with_suffix(".o")
         output.parent.mkdir(parents=True, exist_ok=True)
         flags = ["-fobjc-arc"] if source.suffix == ".m" else []
-        flags += ["-DLINEN_DEV"] if self.dev else []
+        flags += ["-DALASS_DEV"] if self.dev else []
         flags += [f"-I{folder}" for folder in self._header_folders()]
         flags += mbedtls.FLAGS if source.parent.name == "net" else []
         if subprocess.run(["clang", *COMPILE, "-isysroot", self.sdk, *flags, "-c", source, "-o", output]).returncode:
@@ -189,14 +189,14 @@ class Package:
     # ---- texts for dpkg ----
 
     def control_file(self):
-        icon = f"/Applications/{self.info['name']}.app/Icon@2x.png" if "app" in self.info else f"/Library/Linen/{self.name}.png"
+        icon = f"/Applications/{self.info['name']}.app/Icon@2x.png" if "app" in self.info else f"/Library/Alass/{self.name}.png"
         size = sum(path.stat().st_size for path in self.root.rglob("*") if path.is_file()) // 1024
         fields = {
             "Package": self.info["id"], "Name": self.info["name"], "Version": self.info["version"],
             "Architecture": "iphoneos-arm", "Section": self.info["section"], "Installed-Size": size,
             "Depends": ", ".join(self.info["depends"]),
             "Maintainer": "Alastrantia", "Author": "Alastrantia",
-            "Homepage": "https://github.com/Alastrantia/linen",
+            "Homepage": "https://github.com/Alastrantia/alass-repo",
             "Depiction": f"{SITE}/{self.name}/", "Icon": f"file://{icon}",
             "Description": self.info["summary"],
         }

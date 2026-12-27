@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the pictures of the documents from the recordings in out/recorded/ (see record.py).
 
-    brand/pictures.py [tonearm] [parley] [airpods] [banner]
+    brand/pictures.py [tonearm] [parley] [airpods]
 """
 import sys
 from pathlib import Path
@@ -11,10 +11,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from frame import LEFT, PHONE, TOP, clean_status_bar, in_phone, phone, shadow, shrink, to_image  # noqa: E402
-from glyphs import HELVETICA, text_mask  # noqa: E402
-from kit import add_light, gradient, inner_shadow, multiply, paint, shift  # noqa: E402
-from materials import linen  # noqa: E402
+from frame import LEFT, PHONE, TOP, clean_status_bar, in_phone, phone, shrink  # noqa: E402
 
 ROOT = HERE.parent
 RECORDED = ROOT / "out/recorded"
@@ -76,32 +73,7 @@ def make_package(name):
     make_film(RECORDED / name / f"{FILMS[name]}.film", folder / f"{FILMS[name]}.webp")
 
 
-def make_banner():
-    """Three phones on linen, with the name."""
-    width, height = 1840, 860
-    tile = linen(460, "#4a4f59", amount=.06)
-    cloth = np.tile(tile, (2, 4, 1))[:height, :width].copy()
-    y, x = np.mgrid[0:height, 0:width].astype(np.float32)
-    add_light(cloth, (.10 - .16 * y / height).astype(np.float32))
-    multiply(cloth, (1 - .55 * np.clip(np.hypot((x - 1050) / width, (y - 330) / height) - .3, 0, 1)).astype(np.float32))
-
-    for words, size, top, face in (("Linen", 150, 480, 1), ("Modern features for iOS 6", 43, 588, 0)):
-        mask = text_mask(width, height, words, size, 110, top, face=face, anchor="lm", font=HELVETICA)
-        paint(cloth, "#000000", shift(mask, 0, -2), .55)
-        paint(cloth, gradient(width, height, [(top / height - .1, "#ffffff"), (top / height + .1, "#c4c8d0")]), mask)
-        inner_shadow(cloth, mask, -1, 1, "#000000", .15)
-    banner = to_image(cloth)
-    icon = shadow(Image.open(HERE / "linen.png").resize((220, 220), Image.LANCZOS), 14, 10, .6, 40)
-    banner.alpha_composite(icon, (110 - 40, 150 - 40))
-    for name, size, left, top in (("parley/table", 400, 1340, 150), ("tonearm/turntable", 400, 730, 150),
-                                  ("airpods/popup", 450, 1010, 60)):
-        picture = shadow(in_phone(screen(name), size))
-        picture = picture.crop((0, 0, picture.width, min(picture.height, height - top + 70)))
-        banner.alpha_composite(picture, (left - 70, top - 70 if top >= 70 else 0), (0, 0 if top >= 70 else 70 - top))
-    banner.convert("RGB").save(HERE / "banner.jpg", quality=90)
-
-
 if __name__ == "__main__":
-    for part in sys.argv[1:] or [*SCREENS, "banner"]:
-        make_banner() if part == "banner" else make_package(part)
+    for part in sys.argv[1:] or SCREENS:
+        make_package(part)
         print(part, "ok")

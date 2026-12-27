@@ -33,7 +33,7 @@ A music player for iOS 6 that plays songs from YouTube.
 
 ## Install
 
-Use the Linen source in Cydia, or the .ipa file. See [INSTALL.md](../../INSTALL.md).
+Use the alass repo in Cydia, or the .ipa file. See [INSTALL.md](../../INSTALL.md).
 
 ## Use
 

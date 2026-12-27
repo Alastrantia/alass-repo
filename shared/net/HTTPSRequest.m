@@ -5,7 +5,7 @@
 #include <netinet/tcp.h>
 #include <poll.h>
 #include <sys/socket.h>
-#ifdef LINEN_DEV
+#ifdef ALASS_DEV
 #import "dev/TestNetwork.h"
 #endif
 
@@ -153,7 +153,7 @@ static BOOL Fail(NSError **error, HTTPSError code) {
     const char *host = _host.UTF8String;
     int port = _port;
     BOOL isPlain = NO;
-#ifdef LINEN_DEV
+#ifdef ALASS_DEV
     if (TestNetworkOffline) return Fail(error, HTTPSErrorOffline);
     if (TestNetworkServer) {
         host = "127.0.0.1";

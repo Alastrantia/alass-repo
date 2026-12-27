@@ -15,7 +15,7 @@ from pathlib import Path
 VERSION = "3.6.8"  # a version with long-term support
 URL = f"https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-{VERSION}/mbedtls-{VERSION}.tar.bz2"
 SHA256 = "bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b"
-CACHE = Path.home() / "Library/Caches/linen/mbedtls"
+CACHE = Path.home() / "Library/Caches/alass-repo/mbedtls"
 SOURCE = CACHE / f"mbedtls-{VERSION}"
 CONFIG = Path(__file__).resolve().parent.parent / "shared/net/mbedtls_config.h"
 # Other files that use the library need these flags too.

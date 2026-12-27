@@ -6,7 +6,7 @@
 #import <netinet/in.h>
 #import <sys/socket.h>
 
-static const int DefaultPort = 7777; // LINEN_TEST_PORT selects a different one
+static const int DefaultPort = 7777; // ALASS_TEST_PORT selects a different one
 static const double FrameMeasureTime = 2;
 
 static NSMutableDictionary *commands;
@@ -176,7 +176,7 @@ static NSString *State(void) {
 
 // A socket that waits for connections, or -1.
 static int Listen(void) {
-    int port = atoi(getenv("LINEN_TEST_PORT") ?: "0") ?: DefaultPort;
+    int port = atoi(getenv("ALASS_TEST_PORT") ?: "0") ?: DefaultPort;
     int listener = socket(AF_INET, SOCK_STREAM, 0), yes = 1;
     setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof yes);
     struct sockaddr_in address = {.sin_len = sizeof address,

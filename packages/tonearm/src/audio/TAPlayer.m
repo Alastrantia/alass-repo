@@ -22,8 +22,8 @@
         _engine.eqPreset = (int)[[NSUserDefaults standardUserDefaults] integerForKey:@"eq"];
         _shuffle = TAPref(@"shuffle");
         _repeat = (TARepeat)[[NSUserDefaults standardUserDefaults] integerForKey:@"repeat"];
-#ifdef LINEN_DEV
-        if (getenv("LINEN_SILENT")) {
+#ifdef ALASS_DEV
+        if (getenv("ALASS_SILENT")) {
             _engine.offline = YES;
             [NSThread detachNewThreadSelector:@selector(fakeOutput) toTarget:self withObject:nil];
         }
@@ -37,7 +37,7 @@
     }
     return self;
 }
-#ifdef LINEN_DEV
+#ifdef ALASS_DEV
 // Takes audio from the engine at real speed and drops it: no sound.
 - (void)fakeOutput {
     enum { FramesPerSecond = 44100, Frames = FramesPerSecond / 10, BytesPerFrame = 4 };

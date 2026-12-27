@@ -66,7 +66,7 @@ def carrier_and_time():
     for bar in range(5):
         height = 6 + 4 * bar
         left = np.maximum(left, coverage(rounded_rect_distance(226, 40, 8 + bar * 9, 30 - height, 14 + bar * 9, 30, 1)))
-    left = np.maximum(left, text_mask(226, 40, "Linen", 28, 62, 20.5, anchor="lm"))
+    left = np.maximum(left, text_mask(226, 40, "alass", 28, 62, 20.5, anchor="lm"))
     return np.maximum(left, shift(np.pad(glyph("wifi", 40, 30), ((0, 0), (0, 186))), 144, 0)), middle
 
 

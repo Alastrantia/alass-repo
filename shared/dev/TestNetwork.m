@@ -9,11 +9,11 @@ int TestNetworkServer;
 @implementation TestNetwork
 + (void)load {
     // On the Mac an environment variable has the port. On a phone the settings of the app have it.
-    const char *port = getenv("LINEN_SERVER");
+    const char *port = getenv("ALASS_SERVER");
     @autoreleasepool {
         TestNetworkServer =
             port ? atoi(port)
-                 : (int)[[NSUserDefaults standardUserDefaults] integerForKey:@"LINEN_SERVER"];
+                 : (int)[[NSUserDefaults standardUserDefaults] integerForKey:@"ALASS_SERVER"];
     }
     [TestServer addCommand:@"offline"
                      block:^id(NSString *argument) {

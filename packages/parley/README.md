@@ -30,7 +30,7 @@ A chat app for the Claude API, made for iOS 6.
 
 ## Install
 
-Use the Linen source in Cydia, or the .ipa file. See [INSTALL.md](../../INSTALL.md).
+Use the alass repo in Cydia, or the .ipa file. See [INSTALL.md](../../INSTALL.md).
 
 ## Connect it to Claude
 

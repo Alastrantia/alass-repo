@@ -24,7 +24,7 @@ static NSDictionary *gClientTable;
             gClientTable = [NSDictionary
                 dictionaryWithContentsOfFile:[[NSBundle mainBundle] pathForResource:@"clients"
                                                                              ofType:@"plist"]
-                                                 ?: @(getenv("LINEN_CLIENTS") ?: "")];
+                                                 ?: @(getenv("ALASS_CLIENTS") ?: "")];
         return gClientTable;
     }
 }

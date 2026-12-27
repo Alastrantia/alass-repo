@@ -38,7 +38,7 @@ def server():
 @pytest.fixture
 def app(program, server, tmp_path):
     """Parley with a correct key and no chats."""
-    app = JSONProgram(program, tmp_path, LINEN_SERVER=str(server.server_port))
+    app = JSONProgram(program, tmp_path, ALASS_SERVER=str(server.server_port))
     app.server = server
     app("key", KEY)
     yield app

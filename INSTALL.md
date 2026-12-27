@@ -1,11 +1,11 @@
-# Install Linen
+# Install
 
 You must have an iPhone 4, iPhone 4S or iPhone 5 with iOS 6 and a jailbreak. There are three ways to install a package. The first one is the best, because Cydia then also finds updates.
 
 ## 1. With Cydia
 
 1. Open Cydia. Touch **Sources**, **Edit**, **Add**.
-2. Type `https://alastrantia.github.io/linen/` and touch **Add Source**.
+2. Type `https://alastrantia.github.io/alass-repo/` and touch **Add Source**.
 3. Open the source, select a package, and touch **Install**.
 
 **Cydia shows an error about a certificate.** The root certificates of iOS 6 are too old for GitHub. Open `http://tlsroot.litten.ca` in Safari on the phone, and install the certificates from this page. Then add the source again.

@@ -7,7 +7,7 @@ static UIView *phone; // the app is in this view
 static UIViewController *host, *app, *landscape;
 
 CGFloat MacScreenHeight(void) {
-    return atoi(getenv("LINEN_SCREEN_HEIGHT") ?: "480");
+    return atoi(getenv("ALASS_SCREEN_HEIGHT") ?: "480");
 }
 
 UIViewController *MacScreenRoot(void) {

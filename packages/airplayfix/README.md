@@ -15,7 +15,7 @@ New speakers show in the list of iOS 6, but no music comes. iOS 6 tells the spea
 
 ## Install
 
-Use the Linen source in Cydia. See [INSTALL.md](../../INSTALL.md).
+Use the alass repo in Cydia. See [INSTALL.md](../../INSTALL.md).
 
 ## Use
 

@@ -8,7 +8,6 @@ The results are in out/recorded/.
 """
 import os
 import plistlib
-import subprocess
 import sys
 import tempfile
 import time
@@ -26,7 +25,7 @@ from client import wait_for  # noqa: E402
 from package import OUT, Package  # noqa: E402
 
 RECORDED = OUT / "recorded"
-SCRATCH = "/tmp/linen"  # a folder on the phone
+SCRATCH = "/tmp/alass"  # a folder on the phone
 SETTINGS = "com.apple.Preferences"
 GERMAN_TEXTS = "/Library/Application Support/AirPods/de.lproj"
 

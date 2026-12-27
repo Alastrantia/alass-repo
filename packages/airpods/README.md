@@ -37,7 +37,7 @@ The tests with real headphones used AirPods Pro 2. For the other models, the tes
 
 ## Install
 
-Use the Linen source in Cydia. See [INSTALL.md](../../INSTALL.md). The tweak needs iOS 6.1.3 or newer. The home screen starts again at the end.
+Use the alass repo in Cydia. See [INSTALL.md](../../INSTALL.md). The tweak needs iOS 6.1.3 or newer. The home screen starts again at the end.
 
 ## Use
 

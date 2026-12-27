@@ -218,7 +218,7 @@ static id Run(NSArray *command) {
 }
 
 int main(void) {
-    TestNetworkServer = atoi(getenv("LINEN_SERVER") ?: "0");
+    TestNetworkServer = atoi(getenv("ALASS_SERVER") ?: "0");
     size_t capacity = 0;
     char *line = NULL;
     while (getline(&line, &capacity, stdin) > 0) {

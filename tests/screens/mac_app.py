@@ -17,7 +17,7 @@ from client import App, wait_for
 from package import ROOT, Package
 
 SDK = Path("/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk")
-CACHE = Path.home() / "Library/Caches/linen/mac"
+CACHE = Path.home() / "Library/Caches/alass-repo/mac"
 TARGET = ["-target", "arm64-apple-ios14.0-macabi", "-isysroot", str(SDK),
           "-iframework", str(SDK / "System/iOSSupport/System/Library/Frameworks")]
 PHONE_ONLY = ["StallWatch.m"]  # it uses functions that Catalyst does not have
@@ -77,7 +77,7 @@ class MacApp:
         if output.exists() and output.stat().st_mtime > max(source.stat().st_mtime, self.newest_header):
             return output
         output.parent.mkdir(parents=True, exist_ok=True)
-        flags = ["-DLINEN_DEV", f"-I{ROOT / 'shared'}", *(f"-I{f}" for f in self.package._header_folders())]
+        flags = ["-DALASS_DEV", f"-I{ROOT / 'shared'}", *(f"-I{f}" for f in self.package._header_folders())]
         flags += ["-fobjc-arc"] if source.suffix == ".m" else []
         flags += mbedtls.FLAGS if source.parent.name == "net" else []
         subprocess.run(["clang", *TARGET, "-O1", "-g", "-w", *flags, "-c", source, "-o", output], check=True)
@@ -99,8 +99,8 @@ class MacApp:
     def start(self, phone, home, server=0):
         """Start the app in the size of a phone. `home` is the folder for its data. Returns a client."""
         port = free_port()
-        environment = {**os.environ, "LINEN_HOME": str(home), "LINEN_SILENT": "1", "LINEN_TEST_PORT": str(port),
-                       "LINEN_SCREEN_HEIGHT": str(SCREEN_HEIGHTS[phone]), "LINEN_SERVER": str(server)}
+        environment = {**os.environ, "ALASS_HOME": str(home), "ALASS_SILENT": "1", "ALASS_TEST_PORT": str(port),
+                       "ALASS_SCREEN_HEIGHT": str(SCREEN_HEIGHTS[phone]), "ALASS_SERVER": str(server)}
         self.log = (self.folder / f"log {phone}.txt").open("w")
         self.process = subprocess.Popen([self.program, "-AppleLanguages", "(en)", "-AppleLocale", "en_US"],
                                         env=environment, stdout=self.log, stderr=self.log)

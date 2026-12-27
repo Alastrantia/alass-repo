@@ -57,7 +57,7 @@ def running(package, port, send_data):
     before = phone.crash_reports(name)
     finger.quit()
     send_data(f"/var/mobile/Library/{name}")
-    phone.write_preferences(app_id, {"AppleLanguages": ["en"], "LINEN_SERVER": port})
+    phone.write_preferences(app_id, {"AppleLanguages": ["en"], "ALASS_SERVER": port})
     finger.do("wait", .5)
     app = App(APP_PORT)
     app.name = name.removesuffix("Dev").lower()

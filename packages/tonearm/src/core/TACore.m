@@ -29,8 +29,8 @@ static NSString *PathIn(NSSearchPathDirectory directory, NSString *subpath) {
         root =
             [NSString stringWithFormat:@"/var/mobile/Library/%@/%@", name, root.lastPathComponent];
     }
-    // LINEN_HOME: test runs on the Mac keep their files out of the real home folder.
-    const char *testHome = getenv("LINEN_HOME");
+    // ALASS_HOME: test runs on the Mac keep their files out of the real home folder.
+    const char *testHome = getenv("ALASS_HOME");
     if (testHome)
         root = [@(testHome) stringByAppendingPathComponent:directory == NSDocumentDirectory
                                                                ? @"Documents"

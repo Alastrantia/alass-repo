@@ -7,34 +7,34 @@ Installed-Size: 2877
 Depends: firmware (>= 6.0), firmware (<< 7.0)
 Maintainer: Alastrantia
 Author: Alastrantia
-Homepage: https://github.com/Alastrantia/linen
-Depiction: https://alastrantia.github.io/linen/tonearm/
+Homepage: https://github.com/Alastrantia/alass-repo
+Depiction: https://alastrantia.github.io/alass-repo/tonearm/
 Icon: file:///Applications/Tonearm.app/Icon@2x.png
 Description: A music player with a turntable. It plays songs from YouTube on iOS 6.
 Filename: debs/dev.alass.tonearm_1.1_iphoneos-arm.deb
-Size: 2631640
-MD5sum: c78a5a66b1cf3521cf3c6c2cc7f64f7e
-SHA1: d19889c28c94a1ec3483290a35f0ca0e6d6733bf
-SHA256: e3f00a890881688bdcd83a5ea7f3f5015637e94c179be7d90865c9acb5520c73
+Size: 2631636
+MD5sum: e26badc6fbe35621b73a64f73dae1670
+SHA1: 954c8a9de5183d27375a7202754f246a2a39614c
+SHA256: 45dfb377f19df29a63e5472a6041c47873bfa7e742846b8243238c29b7ca0aac
 
 Package: dev.alass.parley
 Name: Parley
 Version: 1.0
 Architecture: iphoneos-arm
 Section: Social
-Installed-Size: 2282
+Installed-Size: 2338
 Depends: firmware (>= 6.0), firmware (<< 7.0)
 Maintainer: Alastrantia
 Author: Alastrantia
-Homepage: https://github.com/Alastrantia/linen
-Depiction: https://alastrantia.github.io/linen/parley/
+Homepage: https://github.com/Alastrantia/alass-repo
+Depiction: https://alastrantia.github.io/alass-repo/parley/
 Icon: file:///Applications/Parley.app/Icon@2x.png
 Description: An app for the Claude API on iOS 6. It needs your own API key.
 Filename: debs/dev.alass.parley_1.0_iphoneos-arm.deb
-Size: 2032450
-MD5sum: 7c52b9e0037e0ba433b18be863ea9c19
-SHA1: 46dabc327a49e6adbc057984f6f9312034f50e75
-SHA256: 62db88045f105642226644a06ab416824ed86365a93208c44a4ad445fd2d8119
+Size: 2089598
+MD5sum: 6746b6c05181ad044a847d09905c2a8d
+SHA1: 196a0bac916d139a92977a842d2fea18271007f0
+SHA256: 60f3118fc9ad266f0faaaefb8a250259ade7f8cae740fc9d0ad751d78357ab06
 
 Package: dev.alass.airpods
 Name: AirPods
@@ -45,15 +45,15 @@ Installed-Size: 644
 Depends: mobilesubstrate, firmware (>= 6.1.3), firmware (<< 7.0)
 Maintainer: Alastrantia
 Author: Alastrantia
-Homepage: https://github.com/Alastrantia/linen
-Depiction: https://alastrantia.github.io/linen/airpods/
-Icon: file:///Library/Linen/airpods.png
+Homepage: https://github.com/Alastrantia/alass-repo
+Depiction: https://alastrantia.github.io/alass-repo/airpods/
+Icon: file:///Library/Alass/airpods.png
 Description: AirPods for iOS 6: battery levels, noise control and settings.
 Filename: debs/dev.alass.airpods_1.2_iphoneos-arm.deb
-Size: 441104
-MD5sum: 31fc455b1bf8c8e60705aee884f14739
-SHA1: 650be75740c281b23b33dc790513fba7ff5b5169
-SHA256: e777db7c8d881b13fd763637e094cda83181ec1062c1359a7ddb338325b70996
+Size: 441068
+MD5sum: bd24307533d01341f6182fff693cb138
+SHA1: 29074017be762551fd7b020786547ac9f0e0babb
+SHA256: 479a8d7b337106cd8f4a9bcc62c950f153bd83fd68d65bf07062c75804aa4ea6
 
 Package: dev.alass.airplayfix
 Name: AirPlayFix
@@ -64,15 +64,15 @@ Installed-Size: 66
 Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
 Maintainer: Alastrantia
 Author: Alastrantia
-Homepage: https://github.com/Alastrantia/linen
-Depiction: https://alastrantia.github.io/linen/airplayfix/
-Icon: file:///Library/Linen/airplayfix.png
+Homepage: https://github.com/Alastrantia/alass-repo
+Depiction: https://alastrantia.github.io/alass-repo/airplayfix/
+Icon: file:///Library/Alass/airplayfix.png
 Description: Plays music from iOS 6 on new AirPlay speakers, such as the HomePod.
 Filename: debs/dev.alass.airplayfix_1.2_iphoneos-arm.deb
-Size: 20364
-MD5sum: 72af8b85dbed3488a7b3151bd01ecc0d
-SHA1: f9a7b968683036699fc6c9d895307c446908b68e
-SHA256: 37421a74e1e24388594debf92bcfd61b5817ca5a0f4b6149428202c3f3ef86f5
+Size: 20366
+MD5sum: 61ead30adeab506fe322cad737cacd05
+SHA1: 86746babf34c2ce1e3990da82836df32378407ca
+SHA256: 35503871354abd0888b1bca98e58838e42bdc8a527c3d5bc3ccefc0a444761b8
 
 Package: dev.alass.wpa3fix
 Name: WPA3Fix
@@ -83,12 +83,12 @@ Installed-Size: 78
 Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
 Maintainer: Alastrantia
 Author: Alastrantia
-Homepage: https://github.com/Alastrantia/linen
-Depiction: https://alastrantia.github.io/linen/wpa3fix/
-Icon: file:///Library/Linen/wpa3fix.png
+Homepage: https://github.com/Alastrantia/alass-repo
+Depiction: https://alastrantia.github.io/alass-repo/wpa3fix/
+Icon: file:///Library/Alass/wpa3fix.png
 Description: Connects iOS 6 to Wi-Fi networks that offer WPA2 and WPA3 together.
 Filename: debs/dev.alass.wpa3fix_1.2_iphoneos-arm.deb
-Size: 33022
-MD5sum: 5405a5c1a67cea1f95711ec9ac58d8ce
-SHA1: d2cca2e63d9fbd8b00e41aba376c93c9855d95d3
-SHA256: 352f177adb82d4ec22722838cd9209c4539b3ff1fe319b865895bab8b8c65a9c
+Size: 33024
+MD5sum: 66931e5c747dc8bf17a9c3d2828d7ea4
+SHA1: 698d80d034adb039da4d8eabe3a29962acfc570e
+SHA256: 5baa6089f2ca70c12efa2fa6eed2ea6cf959d1219307262d8d852132d7560cc5

@@ -11,7 +11,7 @@ static inline IMP HookMethod(NSString *className, SEL selector, IMP function) {
     Class class = NSClassFromString(className);
     Method method = class_getInstanceMethod(class, selector);
     if (!method) {
-        NSLog(@"linen: -[%@ %@] does not exist", className, NSStringFromSelector(selector));
+        NSLog(@"alass: -[%@ %@] does not exist", className, NSStringFromSelector(selector));
         return NULL;
     }
     IMP original = method_getImplementation(method);

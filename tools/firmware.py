@@ -24,7 +24,7 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
-FOLDER = Path.home() / "Library/Caches/linen/firmware"
+FOLDER = Path.home() / "Library/Caches/alass-repo/firmware"
 CACHES = "System/Library/Caches/com.apple.dyld"
 PATHS = {
     "BTServer": "usr/sbin/BTServer",

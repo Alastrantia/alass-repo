@@ -24,8 +24,8 @@ from package import ROOT, SITE, Package, all_names  # noqa: E402
 
 DOCS = ROOT / "docs"
 ORDER = ["tonearm", "parley", "airpods", "airplayfix", "wpa3fix"]
-RELEASE = """Origin: Linen
-Label: Linen
+RELEASE = """Origin: alass repo
+Label: alass repo
 Suite: stable
 Version: 1.0
 Codename: ios
@@ -114,7 +114,7 @@ def write_package_page(name):
     body += group("What it does", [as_html(item) for item in list_items(name, "What it does")])
     body += group("Good to know", [as_html(item) for item in list_items(name, "Good to know")]
                   if "## Good to know" in (source / "README.md").read_text() else [])
-    address = f"https://github.com/Alastrantia/linen/tree/main/packages/{name}"
+    address = f"https://github.com/Alastrantia/alass-repo/tree/main/packages/{name}"
     body += f'<ul><li class="link"><a href="{address}">Source and instructions</a></li></ul>\n'
     (folder / "index.html").write_text(page(info["name"], body, 1))
 
@@ -125,19 +125,19 @@ def write_home_page():
                    f'height="57" alt=""><b>{info["name"]}</b><span>{html.escape(info["summary"])}</span></a></li>' for info in packages)
     steps = ["Open Cydia on your iPhone.", "Touch <b>Sources</b>, <b>Edit</b>, <b>Add</b>.", f"Type <code>{SITE}/</code>",
              "Open the new source and install a package."]
-    body = ('<header><img src="icon.png" width="76" height="76" alt=""><div><h1>Linen</h1>'
+    body = ('<header><img src="icon.png" width="76" height="76" alt=""><div><h1>alass repo</h1>'
             f"<p>Modern features for iOS 6</p></div></header>\n<ul>{rows}</ul>\n")
     body += "<h2>Install</h2>\n<ol>" + "".join(f"<li>{step}</li>" for step in steps) + "</ol>\n"
     body += ('<p class="note">You must have a jailbroken iPhone 4, iPhone 4S or iPhone 5 with iOS 6. If Cydia shows an error about '
              'a certificate, open <a href="http://tlsroot.litten.ca">tlsroot.litten.ca</a> in Safari on the phone first.</p>\n')
-    body += '<ul><li class="link"><a href="https://github.com/Alastrantia/linen">Source code</a></li></ul>\n'
-    (DOCS / "index.html").write_text(page("Linen", body, 0))
+    body += '<ul><li class="link"><a href="https://github.com/Alastrantia/alass-repo">Source code</a></li></ul>\n'
+    (DOCS / "index.html").write_text(page("alass repo", body, 0))
 
 
 def write_pages():
     # Cydia divides the size by 2 until it is 32 points or less, so 64 pixels give the best result.
     for file_name, size in (("CydiaIcon.png", 64), ("icon.png", 152)):
-        Image.open(ROOT / "brand/linen.png").resize((size, size), Image.LANCZOS).save(DOCS / file_name, optimize=True)
+        Image.open(ROOT / "brand/icon.png").resize((size, size), Image.LANCZOS).save(DOCS / file_name, optimize=True)
     cloth = Image.fromarray((linen(128, "#d3d7dd", amount=.02)[..., :3].clip(0, 1) * 255).astype("uint8"))
     cloth.quantize(32).save(DOCS / "linen.png", optimize=True)
     (DOCS / ".nojekyll").touch()  # GitHub must not change the files

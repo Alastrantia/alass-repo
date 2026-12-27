@@ -8,7 +8,7 @@
 #include <netinet/tcp.h>
 #include <poll.h>
 #include <sys/socket.h>
-#ifdef LINEN_DEV
+#ifdef ALASS_DEV
 #import "dev/TestNetwork.h"
 #endif
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -62,7 +62,7 @@ static BOOL WaitForData(int fd, double seconds) {
 
 // Opens a TCP socket to the host with one address family. -1 if it fails.
 static int Dial(const char *host, const char *port, int family, double timeout) {
-#ifdef LINEN_DEV
+#ifdef ALASS_DEV
     char testPort[8];
     if (TestNetworkOffline) return -1;
     if (TestNetworkServer) { // the stand-in for YouTube, see tests/common/youtube_server.py
@@ -127,8 +127,8 @@ static void WakeRadio(void) {
     NSMutableArray *roots = [NSMutableArray array];
     NSMutableArray *files = [[[NSBundle mainBundle] pathsForResourcesOfType:@"cer"
                                                                 inDirectory:nil] mutableCopy];
-    // LINEN_CERTIFICATES: the Mac test tool has no app bundle.
-    const char *certificateFolder = getenv("LINEN_CERTIFICATES");
+    // ALASS_CERTIFICATES: the Mac test tool has no app bundle.
+    const char *certificateFolder = getenv("ALASS_CERTIFICATES");
     if (certificateFolder)
         for (NSString *file in
              [[NSFileManager defaultManager] contentsOfDirectoryAtPath:@(certificateFolder)
@@ -154,7 +154,7 @@ static void WakeRadio(void) {
 #pragma mark pool
 
 + (TAConnection *)idleForHost:(NSString *)wantedHost {
-#ifdef LINEN_DEV
+#ifdef ALASS_DEV
     if (TestNetworkOffline) return nil;
 #endif
     @synchronized(gIdle) {
@@ -234,7 +234,7 @@ static void EnableFastCiphers(SSLContextRef context) {
     return noErr;
 }
 - (OSStatus)handshakeWithAllCiphers:(BOOL)allCiphers {
-#ifdef LINEN_DEV
+#ifdef ALASS_DEV
     if (TestNetworkServer) return noErr; // no TLS: `ssl` stays NULL
 #endif
     SSLContextRef context = SSLCreateContext(NULL, kSSLClientSide, kSSLStreamType);
