@@ -143,10 +143,23 @@ def test_next_song_follows_at_the_end(player):
 
 
 def test_cover_flow(tonearm, check_screen):
-    tonearm.do("flow")
+    tonearm.do("flow 1")
     time.sleep(1.5)  # the covers load
     check_screen(tonearm, "cover flow")
-    tonearm.do("flow")
+    tonearm.do("flow 0")
+    wait_for(lambda: not tonearm.json("isflow")["open"])
+
+
+@pytest.mark.parametrize("turns", ["10", "101", "1010", "10101010"])  # 1 = landscape
+def test_cover_flow_follows_quick_turns(tonearm, turns):
+    """This happened on 2026-12-27: the phone went back during the animation, and Cover Flow stayed."""
+    for turn in turns:
+        tonearm.do(f"flow {turn}")
+        time.sleep(.1)
+    time.sleep(1.5)
+    assert tonearm.json("isflow")["open"] == (turns[-1] == "1")
+    tonearm.do("flow 0")
+    wait_for(lambda: not tonearm.json("isflow")["open"])
 
 
 def test_library_is_complete_at_the_end(tonearm):

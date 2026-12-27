@@ -1,6 +1,7 @@
 // The commands of Tonearm for the tests (see shared/dev/TestServer.h). Only in the test builds.
 #import "dev/MacScreen.h"
 #import "dev/TestServer.h"
+#import "TARootNav.h"
 #import "TAScreens.h"
 #import <AVFoundation/AVFoundation.h>
 #import <objc/message.h>
@@ -8,11 +9,11 @@
 @interface TATestCommands : NSObject
 @end
 
-static UINavigationController *Root(void) {
+static TARootNav *Root(void) {
 #if TARGET_OS_MACCATALYST
-    return (UINavigationController *)MacScreenRoot();
+    return (TARootNav *)MacScreenRoot();
 #else
-    return (UINavigationController *)[UIApplication sharedApplication].keyWindow.rootViewController;
+    return (TARootNav *)[UIApplication sharedApplication].keyWindow.rootViewController;
 #endif
 }
 
@@ -83,19 +84,6 @@ static void SelectTab(NSInteger index) {
     [Tabs() select:index];
 }
 
-static void ToggleCoverFlow(void) {
-#if TARGET_OS_MACCATALYST
-    static BOOL isOpen;
-    isOpen = !isOpen;
-    MacScreenShowLandscape(isOpen ? [TACoverFlowVC new] : nil);
-#else
-    if (Root().presentedViewController)
-        [Root() dismissViewControllerAnimated:YES completion:nil];
-    else
-        [[NSNotificationCenter defaultCenter] postNotificationName:@"TACoverFlow" object:nil];
-#endif
-}
-
 @implementation TATestCommands
 
 // Adds a command that gives no answer.
@@ -121,6 +109,11 @@ static void ToggleCoverFlow(void) {
 + (void)addQuestions {
     [TestServer addCommand:@"player" block:^id(NSString *argument) { return PlayerState(); }];
     [TestServer addCommand:@"volume" block:^id(NSString *argument) { return VolumeState(); }];
+    [TestServer addCommand:@"isflow"
+                     block:^id(NSString *argument) {
+                         id screen = Root().presentedViewController;
+                         return @{@"open" : @([screen isKindOfClass:[TACoverFlowVC class]])};
+                     }];
     [TestServer addCommand:@"folder" block:^id(NSString *argument) { return TADocs(@""); }];
 }
 
@@ -153,7 +146,7 @@ static void ToggleCoverFlow(void) {
           do:^(NSString *argument) {
               [PlayerScreen() ? Root() : Tab() popViewControllerAnimated:YES];
           }];
-    [self on:@"flow" do:^(NSString *argument) { ToggleCoverFlow(); }];
+    [self on:@"flow" do:^(NSString *argument) { [Root() showCoverFlow:argument.boolValue]; }];
 }
 
 #if TARGET_OS_MACCATALYST

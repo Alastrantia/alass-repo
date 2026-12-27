@@ -211,14 +211,22 @@ class TestSystem:
             wait_for(lambda: tonearm.json("player")["playing"] == expected, 4, "no reaction")
 
     def test_cover_flow_is_smooth(self, tonearm, finger, check_screen):
-        tonearm.do("flow")
+        tonearm.do("flow 1")
         time.sleep(2)
         check_screen(tonearm, "cover flow")
         finger.swipe(160, 330, 160, 130, .2)
         rate = tonearm.frames_per_second()
-        tonearm.do("flow")
+        tonearm.do("flow 0")
         time.sleep(1)
         assert rate > SMOOTH
+
+    @pytest.mark.parametrize("pause", [0, .15, .4])
+    def test_cover_flow_follows_quick_turns(self, tonearm, pause):
+        for turn in (1, 0, 1, 0):
+            tonearm.do(f"flow {turn}")
+            time.sleep(pause)
+        time.sleep(2.5)
+        assert not tonearm.json("isflow")["open"]
 
     def test_random_touches(self, tonearm, finger):
         numbers = random.Random(7)

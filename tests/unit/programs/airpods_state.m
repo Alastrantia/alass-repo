@@ -52,7 +52,7 @@ static int popupCount;
 
 // ---- stand-ins for iOS ----
 
-static BOOL isBluetoothConnected, isPlaying;
+static BOOL isBluetoothConnected, isPlaying, isScreenOff;
 static int connectRequests;
 static float volume = .5;
 static NSString *deviceAddress = @"00:00:00:00:20:14";
@@ -115,13 +115,14 @@ static NSString *deviceAddress = @"00:00:00:00:20:14";
 
 @implementation SBAwayController
 + (SBAwayController *)sharedAwayController {
-    return nil; // the phone is not locked
+    static SBAwayController *shared;
+    return shared = shared ?: [self new];
 }
 - (BOOL)isLocked {
-    return NO;
+    return isScreenOff;
 }
 - (BOOL)isDimmed {
-    return NO;
+    return isScreenOff;
 }
 @end
 
@@ -207,6 +208,9 @@ static void Run(NSString *line) {
         [[SBMediaController sharedInstance] play];
     } else if ([command isEqual:@"pause"]) {
         [[SBMediaController sharedInstance] pause];
+    } else if ([command isEqual:@"screen"]) { // "on" or "off"
+        isScreenOff = [words[1] isEqual:@"off"];
+        if (!isScreenOff) [connection screenDidTurnOn];
     } else if ([command isEqual:@"later"]) {
         timeOffset += [words[1] doubleValue];
     }

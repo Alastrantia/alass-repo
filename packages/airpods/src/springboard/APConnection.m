@@ -4,11 +4,13 @@
 #import "APPopup.h"
 #import "APResources.h"
 #import "SpringBoardPrivate.h"
+#import <notify.h>
 
 // Right after they connect, iOS and the AirPods still set up music and calls. Wait for that.
 static const NSTimeInterval OpenDelay = 1;
 static const int MaximumOpenTries = 6;
-static const int MaximumReconnects = 3; // in one minute
+static const int MaximumReconnects = 3;             // in one minute
+static const NSTimeInterval MaximumScreenWait = 30; // see showPopup
 
 static void After(NSTimeInterval seconds, dispatch_block_t block) {
     dispatch_after(dispatch_time(0, seconds * NSEC_PER_SEC), dispatch_get_main_queue(), block);
@@ -19,7 +21,8 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     NSTimeInterval _startTime;
     NSString *_address; // the AirPods that Bluetooth reports as connected, or nil
     int _openTries;
-    BOOL _wantsPopup;
+    BOOL _wantsPopup, _waitsForScreen;
+    NSTimeInterval _connectTime;
 
     // To stay connected (see below)
     BOOL _isPlayingHere; // the AirPods confirmed that they play the sound of this phone
@@ -56,6 +59,7 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
                selector:@selector(otherDevicesDidChange)
                    name:APPodsDevicesDidChange
                  object:nil];
+    [self observeScreen];
     [_pods start];
     // BluetoothManager needs some seconds after SpringBoard starts.
     [self performSelector:@selector(devicesDidChange) withObject:nil afterDelay:4];
@@ -82,6 +86,7 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     _address = address;
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
     if (!address) {
+        _wantsPopup = _waitsForScreen = NO;
         if (_pods.isOpen) [_pods closeChannel];
         return;
     }
@@ -91,6 +96,7 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     NSLog(@"airpods: %@ connected, product %#x", address, _pods.product);
 
     _openTries = 0;
+    _connectTime = CFAbsoluteTimeGetCurrent();
     _wantsPopup = !self.didJustStart && !_resumesMusic;
     APPreloadImages(_pods.product);
     if (_pods.isOpen) return;
@@ -148,9 +154,32 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
 - (void)showPopup {
     if (!_wantsPopup) return;
     _wantsPopup = NO;
+    if (!APPreference(@"popup", YES)) return;
+    // Nobody can see the popup while the screen is off. So it waits for the screen.
     SBAwayController *lockScreen = [SB(SBAwayController) sharedAwayController];
-    BOOL isScreenOff = lockScreen.isLocked && lockScreen.isDimmed;
-    if (APPreference(@"popup", YES) && !isScreenOff) [APPopup showPods:_pods];
+    _waitsForScreen = lockScreen.isLocked && lockScreen.isDimmed;
+    NSLog(@"airpods: popup%@", _waitsForScreen ? @" waits for the screen" : @"");
+    if (!_waitsForScreen) [APPopup showPods:_pods];
+}
+
+- (void)observeScreen {
+    int token;
+    notify_register_dispatch("com.apple.iokit.hid.displayStatus", &token, dispatch_get_main_queue(),
+                             ^(int token) {
+                                 uint64_t isOn = 0;
+                                 notify_get_state(token, &isOn);
+                                 if (isOn) [self screenDidTurnOn];
+                             });
+}
+
+- (void)screenDidTurnOn {
+    if (!_waitsForScreen) return;
+    _waitsForScreen = NO;
+    if (CFAbsoluteTimeGetCurrent() - _connectTime > MaximumScreenWait) return; // too late
+    // The lock screen appears first.
+    After(.4, ^{
+        if (_address) [APPopup showPods:_pods];
+    });
 }
 
 // ---- stay connected ----

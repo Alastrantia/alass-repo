@@ -1,6 +1,6 @@
 id = "dev.alass.tonearm"
 name = "Tonearm"
-version = "1.1"
+version = "1.2"
 section = "Multimedia"
 summary = "A music player with a turntable. It plays songs from YouTube on iOS 6."
 depends = ["firmware (>= 6.0)", "firmware (<< 7.0)"]

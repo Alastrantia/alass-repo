@@ -493,6 +493,29 @@ def test_the_popup_comes_one_time(stack, phone):
     assert phone.state["popups"] == 1
 
 
+def test_the_popup_waits_for_the_screen(stack, phone):
+    phone.do("screen off")
+    stack.receive(*packets("pro2"))
+    phone.wait_quietly(.4)
+    assert phone.state["popups"] == 0
+    phone.do("screen on")
+    phone.wait_quietly(.6)
+    phone.do("later 0")
+    assert phone.state["popups"] == 1
+
+
+@pytest.mark.parametrize("event", ["later 60", "bluetooth off"])
+def test_no_popup_when_the_screen_turns_on_too_late(stack, phone, event):
+    phone.do("screen off")
+    stack.receive(*packets("pro2"))
+    phone.wait_quietly(.4)
+    phone.do(event)
+    phone.do("screen on")
+    phone.wait_quietly(.6)
+    phone.do("later 0")
+    assert phone.state["popups"] == 0
+
+
 def test_the_phone_claims_the_airpods_when_it_plays(stack, phone):
     before = len(stack.sent())
     phone.do("play")

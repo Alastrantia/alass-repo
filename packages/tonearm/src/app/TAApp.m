@@ -23,7 +23,6 @@ static UINavigationController *gRoot;
 
 @implementation TAApp {
     TARootNav *_root;
-    TACoverFlowVC *_coverFlow;
 }
 
 - (BOOL)application:(UIApplication *)application
@@ -68,7 +67,6 @@ static UINavigationController *gRoot;
                selector:@selector(deviceTurned)
                    name:UIDeviceOrientationDidChangeNotification
                  object:nil];
-    [center addObserver:self selector:@selector(openCoverFlow) name:@"TACoverFlow" object:nil];
     [center addObserver:self selector:@selector(showProblem:) name:@"TAProblem" object:nil];
 }
 
@@ -77,27 +75,17 @@ static UINavigationController *gRoot;
                       stringWithFormat:@"%@: %@", note.userInfo[@"title"], note.userInfo[@"text"]]];
 }
 
-- (void)openCoverFlow {
-    if (_coverFlow || _root.presentedViewController || _root.isBeingPresented) return;
-    _coverFlow = [TACoverFlowVC new];
-    _coverFlow.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
-    _coverFlow.modalPresentationStyle = UIModalPresentationFullScreen;
-    [_root presentViewController:_coverFlow animated:YES completion:nil];
-}
-
 // Landscape shows Cover Flow. Portrait closes it. Flat and upside down change nothing.
 - (void)deviceTurned {
     UIDeviceOrientation orientation = [UIDevice currentDevice].orientation;
-    if (UIDeviceOrientationIsLandscape(orientation)) {
-        if ([UIApplication sharedApplication].applicationState == UIApplicationStateActive &&
-            !self.window.rootViewController.presentedViewController) {
-            [self.window endEditing:YES];
-            [self openCoverFlow];
-        }
-    } else if (orientation == UIDeviceOrientationPortrait && _coverFlow) {
-        [_root dismissViewControllerAnimated:YES completion:nil];
-        _coverFlow = nil;
-    }
+    BOOL isActive = [UIApplication sharedApplication].applicationState == UIApplicationStateActive;
+    if (UIDeviceOrientationIsLandscape(orientation) && isActive) [_root showCoverFlow:YES];
+    if (orientation == UIDeviceOrientationPortrait) [_root showCoverFlow:NO];
+}
+
+// The user can turn the phone while a different app is in front.
+- (void)applicationDidBecomeActive:(UIApplication *)application {
+    [self deviceTurned];
 }
 
 - (void)applicationDidEnterBackground:(UIApplication *)application {

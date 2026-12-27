@@ -4,4 +4,5 @@
 @interface APConnection : NSObject
 - (void)start;
 - (void)playbackDidChange; // music started or stopped on this phone
+- (void)screenDidTurnOn;
 @end

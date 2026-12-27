@@ -1,5 +1,6 @@
 #import "MacScreen.h"
 #if TARGET_OS_MACCATALYST
+#import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
 
 static const CGFloat StatusBarHeight = 20;
@@ -66,7 +67,11 @@ void MacScreenShow(UIWindow *window, UIViewController *root) {
     Add(app);
 }
 
-void MacScreenShowLandscape(UIViewController *screen) {
+static void ShowLandscape(UIViewController *screen) {
+    static NSTimeInterval animationEnd;
+    const NSTimeInterval animationTime = .4, now = CACurrentMediaTime();
+    if (now < animationEnd) return; // iOS 6 only writes a warning into the log
+    animationEnd = now + animationTime;
     [landscape willMoveToParentViewController:nil];
     [landscape.view removeFromSuperview];
     [landscape removeFromParentViewController];
@@ -75,6 +80,42 @@ void MacScreenShowLandscape(UIViewController *screen) {
     Turn(screen != nil);
     if (screen) Add(screen);
 }
+
+@interface UIViewController (MacScreen)
+@end
+
+@implementation UIViewController (MacScreen)
++ (void)load {
+    SEL names[] = {@selector(presentViewController:animated:completion:),
+                   @selector(dismissViewControllerAnimated:completion:),
+                   @selector(presentedViewController)};
+    Method methods[3];
+    IMP originals[3];
+    for (int i = 0; i < 3; i++) {
+        methods[i] = class_getInstanceMethod(self, names[i]);
+        originals[i] = method_getImplementation(methods[i]);
+    }
+    void (*present)(id, SEL, id, BOOL, id) = (void *)originals[0];
+    void (*dismiss)(id, SEL, BOOL, id) = (void *)originals[1];
+    id (*presented)(id, SEL) = (void *)originals[2];
+    SEL presentName = names[0], dismissName = names[1], presentedName = names[2];
+    method_setImplementation(
+        methods[0],
+        imp_implementationWithBlock(^(id me, UIViewController *screen, BOOL animated, id done) {
+            BOOL isLandscape =
+                !(screen.supportedInterfaceOrientations & UIInterfaceOrientationMaskPortrait);
+            isLandscape ? ShowLandscape(screen) : present(me, presentName, screen, animated, done);
+        }));
+    method_setImplementation(
+        methods[1], imp_implementationWithBlock(^(id me, BOOL animated, id done) {
+            me == app &&landscape ? ShowLandscape(nil) : dismiss(me, dismissName, animated, done);
+        }));
+    method_setImplementation(methods[2], imp_implementationWithBlock(^id(id me) {
+                                 return me == app && landscape ? landscape
+                                                               : presented(me, presentedName);
+                             }));
+}
+@end
 
 NSData *MacScreenPicture(void) {
     UIGraphicsBeginImageContextWithOptions(phone.bounds.size, YES, 2);

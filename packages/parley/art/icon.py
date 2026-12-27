@@ -8,8 +8,9 @@ from materials import brushed
 
 N = 1024
 CENTER = N / 2
-GLASS_RADIUS = .385 * N
-RING_RADIUS = .445 * N
+SIZE = .91  # of the button. With 1, it nearly touches the edges of the icon.
+GLASS_RADIUS = .385 * N * SIZE
+RING_RADIUS = .445 * N * SIZE
 RAYS = 8
 
 
@@ -25,7 +26,7 @@ def ellipse(center_y, radius_x, radius_y):
     return coverage(distance * min(radius_x, radius_y))
 
 
-def spark(start=26, end=.29 * N - 31, start_width=9, end_width=31):
+def spark(start=26 * SIZE, end=(.29 * N - 31) * SIZE, start_width=9 * SIZE, end_width=31 * SIZE):
     """Return the mask of the spark. Each ray is thin in the center and round at its end."""
     x, y = grid(N, N)
     mask = np.zeros((N, N), np.float32)
@@ -74,7 +75,7 @@ def paint_spark(picture):
     glass, rays = circle(GLASS_RADIUS), spark()
     for blur, color, strength, opacity in ((81, '#ff6a22', 1.9, .85), (34.2, '#ff8436', 1.9, .9),
                                            (11.7, '#ffb06a', 1.4, .9)):
-        paint(picture, color, np.clip(gaussian_filter(rays, blur) * strength, 0, 1) * glass, opacity)
+        paint(picture, color, np.clip(gaussian_filter(rays, blur * SIZE) * strength, 0, 1) * glass, opacity)
     paint(picture, gradient(N, N, [(.2, '#ffffff'), (.5, '#fff4e2'), (.8, '#ffd9b0')]), rays)
     inner_shadow(picture, rays, -4, 4, '#ff8a3c', .5)
 
@@ -82,8 +83,9 @@ def paint_spark(picture):
 def paint_reflection(picture):
     """Paint the reflection on the upper half of the glass."""
     _, y = grid(N, N)
-    shape = ellipse(.285 * N, .315 * N, .185 * N) * circle(GLASS_RADIUS - 9)
-    paint(picture, '#ffffff', (shape * np.interp(y / N, [.12, .47], [.70, .06])).astype(np.float32))
+    shape = ellipse(CENTER - .215 * N * SIZE, .315 * N * SIZE, .185 * N * SIZE) * circle(GLASS_RADIUS - 9 * SIZE)
+    light = np.interp((y - CENTER) / (N * SIZE), [-.38, -.03], [.70, .06])
+    paint(picture, '#ffffff', (shape * light).astype(np.float32))
 
 
 def draw():

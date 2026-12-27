@@ -7,6 +7,6 @@ CGFloat MacScreenHeight(void);
 void MacScreenShow(UIWindow *window, UIViewController *root);
 UIViewController *MacScreenRoot(void);
 UIView *MacScreenView(void); // the area of the screen in the window
-// Turns the screen to landscape and shows a different screen there. nil turns it back.
-void MacScreenShowLandscape(UIViewController *screen);
+// A screen that supports only landscape turns the window when the app presents it. As on iOS 6, a
+// request to open or close it has no effect while the last animation still runs.
 NSData *MacScreenPicture(void); // a PNG
