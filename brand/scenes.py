@@ -106,10 +106,17 @@ def surface(name, x, y, height, made, keep=None):
     corners = np.stack([index[:-1, :-1], index[:-1, 1:], index[1:, 1:], index[1:, :-1]], -1)
     if keep is not None:
         corners = corners[keep[:-1, :-1] & keep[:-1, 1:] & keep[1:, 1:] & keep[1:, :-1]]
-    corners = corners.reshape(-1, 4)
+    used, corners = np.unique(corners, return_inverse=True)  # leave out the points without a face
+    count = corners.size // 4
     mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(np.stack([x, y, height], -1).reshape(-1, 3).tolist(), [], corners.tolist())
-    mesh.polygons.foreach_set("use_smooth", np.ones(len(corners), bool))
+    mesh.vertices.add(len(used))
+    mesh.vertices.foreach_set("co", np.stack([x, y, height], -1).reshape(-1, 3)[used].astype(np.float32).ravel())
+    mesh.loops.add(count * 4)
+    mesh.loops.foreach_set("vertex_index", corners.astype(np.int32).ravel())
+    mesh.polygons.add(count)
+    mesh.polygons.foreach_set("loop_start", np.arange(0, count * 4, 4, dtype=np.int32))
+    mesh.update(calc_edges=True)
+    mesh.polygons.foreach_set("use_smooth", np.ones(count, bool))
     mesh.materials.append(made)
     thing = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(thing)

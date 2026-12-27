@@ -12,88 +12,42 @@ from scipy.ndimage import gaussian_filter
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "shared/art")]
-from glyphs import polygons, text_mask  # noqa: E402
-from kit import clear, coverage, gradient, inner_shadow, paint, rounded_rect_distance, shift, solid  # noqa: E402
+from glyphs import text_mask  # noqa: E402
+from kit import clear, gradient, paint, shift, solid  # noqa: E402
 
-LIGHT, MEDIUM = 7, 10  # faces in the file of Helvetica Neue
+LIGHT = 7  # the face in the file of Helvetica Neue
 
 # ---- the lock screen ----
 
-WIDTH, HEIGHT = 1840, 720
-TOP_BAR, BOTTOM_BAR = 236, 196
-TRACK = (530, 48, 1310, 148)  # left, top, right, bottom in the lower bar
-FRAMES, MILLISECONDS = 36, 70
+WIDTH, HEIGHT = 1840, 460
+BAR = 236  # the height of the black glass
 
 
-def glass_bar(height, line_at_top):
+def glass_bar():
     """The black glass of the lock screen: the upper half reflects light."""
-    bar = gradient(WIDTH, height, [(0, "#565b63"), (.5, "#24272c"), (.501, "#0b0c0e"), (1, "#121417")])
-    bar[..., 3] = np.where(np.arange(height)[:, None] < height / 2, .66, .80)
-    bright, dark = (1, 0) if line_at_top else (height - 2, height - 1)
-    bar[bright:bright + 1, :, :] = (1, 1, 1, .28)
-    bar[dark:dark + 1, :, :] = (0, 0, 0, .8)
+    bar = gradient(WIDTH, BAR, [(0, "#565b63"), (.5, "#24272c"), (.501, "#0b0c0e"), (1, "#121417")])
+    bar[..., 3] = np.where(np.arange(BAR)[:, None] < BAR / 2, .66, .80)
+    bar[-2] = (1, 1, 1, .28)
+    bar[-1] = (0, 0, 0, .8)
     return bar
 
 
-def put(picture, part, left, top):
-    height, width = part.shape[:2]
-    paint(picture[top:top + height, left:left + width], part, part[..., 3])
-
-
 def white_text(picture, words, size, y, face):
-    mask = text_mask(WIDTH, picture.shape[0], words, size, WIDTH / 2, y, face=face)
+    mask = text_mask(WIDTH, HEIGHT, words, size, WIDTH / 2, y, face=face)
     paint(picture, "#000000", gaussian_filter(shift(mask, 0, -2), 1), .7)
     paint(picture, "#ffffff", mask)
 
 
-def knob(width, height):
-    """The button of the slider, with its arrow."""
-    mask = coverage(rounded_rect_distance(width, height, 1, 1, width - 1, height - 1, 17))
-    button = gradient(width, height, [(0, "#fdfdfe"), (.5, "#d3d6da"), (.501, "#bfc3c8"), (1, "#a4a9af")])
-    inner_shadow(button, mask, 2, 1, "#ffffff", .9)
-    inner_shadow(button, mask, -2, 1.5, "#5b6067", .6)
-    x, y = width / 2, height / 2
-    arrow = polygons(width, height, [[(x - 34, y - 11), (x + 2, y - 11), (x + 2, y - 28), (x + 36, y), (x + 2, y + 28),
-                                      (x + 2, y + 11), (x - 34, y + 11)]], radius=2)
-    paint(button, "#ffffff", shift(arrow, 0, 2), .8)
-    paint(button, gradient(width, height, [(.2, "#6d737b"), (.8, "#8d939b")]), arrow)
-    button[..., 3] = mask
-    return button
-
-
-def lock_screen():
+def make_banner():
+    """The name is in the place of the clock."""
     picture = np.ones((HEIGHT, WIDTH, 4), np.float32)
-    picture[..., :3] = np.asarray(Image.open(HERE / "renders/rain.jpg"), np.float32) / 255
-    put(picture, glass_bar(TOP_BAR, False), 0, 0)
+    picture[..., :3] = np.asarray(Image.open(HERE / "renders/rain.jpg"), np.float32)[:HEIGHT] / 255
+    bar = glass_bar()
+    paint(picture[:BAR], bar, bar[..., 3])
     white_text(picture, "alass repo", 132, 84, LIGHT)
     white_text(picture, "Apps and tweaks for iOS 6", 36, 196, 0)
-    put(picture, glass_bar(BOTTOM_BAR, True), 0, HEIGHT - BOTTOM_BAR)
-
-    left, top, right, bottom = TRACK
-    bar = picture[HEIGHT - BOTTOM_BAR:]
-    track = coverage(rounded_rect_distance(WIDTH, BOTTOM_BAR, left, top, right, bottom, 25))
-    paint(bar, "#ffffff", shift(track, 0, 2), .16)
-    paint(bar, gradient(WIDTH, BOTTOM_BAR, [(top / BOTTOM_BAR, "#000000"), (bottom / BOTTOM_BAR, "#24272b")]), track, .86)
-    inner_shadow(bar, track, 5, 5, "#000000", .9)
-    put(bar, knob(148, bottom - top - 14), left + 7, top + 7)
-    return picture
-
-
-def make_banner():
-    """The light moves over the words, as on the lock screen of iOS 6."""
-    still = lock_screen()
-    left, top, right, bottom = TRACK
-    words = text_mask(WIDTH, BOTTOM_BAR, "slide to install", 53, (left + 155 + right) / 2, (top + bottom) / 2 - 1, face=0)
-    x = np.arange(WIDTH, dtype=np.float32)[None]
-    frames = []
-    for number in range(FRAMES):
-        center = left + (right - left) * (-.05 + 1.35 * number / FRAMES)
-        brightness = .40 + .60 * np.exp(-((x - center) / 75) ** 2)
-        frame = still.copy()
-        paint(frame[HEIGHT - BOTTOM_BAR:], "#ffffff", words * brightness)
-        frames.append(Image.fromarray((np.clip(frame[..., :3], 0, 1) * 255 + .5).astype(np.uint8)))
-    frames[0].save(HERE / "banner.webp", save_all=True, append_images=frames[1:], duration=MILLISECONDS, loop=0,
-                   quality=88, method=4)
+    pixels = (np.clip(picture[..., :3], 0, 1) * 255 + .5).astype(np.uint8)
+    Image.fromarray(pixels).save(HERE / "banner.jpg", quality=92, subsampling=0)
 
 
 # ---- the icons, as if somebody put them there by hand ----

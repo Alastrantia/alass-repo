@@ -1,4 +1,4 @@
-<p align="center"><a href="INSTALL.md"><img src="brand/banner.webp" alt="alass repo: apps and tweaks for iOS 6"></a></p>
+<p align="center"><img src="brand/banner.jpg" alt="alass repo: apps and tweaks for iOS 6"></p>
 
 <p align="center">
 <a href="packages/tonearm"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/tiles/tonearm-dark.png"><img src="brand/tiles/tonearm-light.png" width="285" alt="Tonearm: YouTube on a turntable"></picture></a>
