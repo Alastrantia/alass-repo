@@ -1,25 +1,29 @@
 // Cover Flow, as on the iPod: turn the phone, move through the shelf, and tap a cover to see the
 // songs on its back.
+#import "TAFlowCovers.h"
 #import "TAScreens.h"
 
-static const CGFloat kSide = 172;            // a cover
-static const CGFloat kReflectionHeight = 96; // below each cover
-static const CGFloat kGap = 46;              // between two covers at the side
-static const CGFloat kNear = 98;             // from the centre cover to the first one at the side
+static const CGFloat kGap = 46;  // between two covers at the side
+static const CGFloat kNear = 98; // from the centre cover to the first one at the side
 static const CGFloat kBackWidth = 270, kBackHeight = 236; // the back of a cover, with the songs
 static const CGFloat kPerspective = -1 / 520.0;
+static const NSTimeInterval kFirstHalf = 0.22, kSecondHalf = 0.26; // of a turn
+static const CGFloat kInFront = 200; // more than the depth of a cover or its back during the turn
 
 @interface TACoverFlowVC () <UIScrollViewDelegate, UITableViewDataSource, UITableViewDelegate>
 @end
 
 @implementation TACoverFlowVC {
     UIScrollView *_scrollView; // empty: it only gives the position of the flow
-    UIView *_stage, *_back;    // the layers of the covers; the back of the open cover
+    UIView *_stage;            // the layers of the covers
+    UIView *_front, *_back;    // the cover that turns, in front of all others; and its back
     NSArray *_albums;
     NSMutableDictionary *_visibleLayers; // index -> layer
+    NSMutableDictionary *_pictures;      // index -> CGImage, only of the files that are ready
     NSMutableArray *_spareLayers;        // layers to use again
     UILabel *_artistLabel, *_titleLabel;
     NSInteger _current, _open; // _open is -1 when no cover is turned
+    int _turns;                // the number of turns that still move
     UITableView *_trackList;
     UIButton *_playButton;
     CGFloat _width, _height;
@@ -48,6 +52,7 @@ static const CGFloat kPerspective = -1 / 520.0;
     self.view.backgroundColor = [UIColor blackColor];
     _albums = [TALibrary shared].albums;
     _visibleLayers = [NSMutableDictionary dictionary];
+    _pictures = [NSMutableDictionary dictionary];
     _spareLayers = [NSMutableArray array];
     _open = -1;
     _current = -1;
@@ -80,21 +85,35 @@ static const CGFloat kPerspective = -1 / 520.0;
                                              selector:@selector(playerStateChanged)
                                                  name:TAPlayerChanged
                                                object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(coverIsReady)
+                                                 name:TAFlowCoverReady
+                                               object:nil];
     if (!_albums.count) {
         _artistLabel.text = Tr(@"No Covers Yet");
         _titleLabel.text = Tr(@"Songs you add show up here.");
     }
-    _scrollView.contentOffset = CGPointMake([self startIndex] * kGap, 0);
+    NSInteger start = [self startIndex];
+    [self prepareCoversAround:start];
+    _scrollView.contentOffset = CGPointMake(start * kGap, 0);
     [self layoutCovers];
 }
 
-- (void)buildViews {
-    _stage = [[UIView alloc] initWithFrame:CGRectMake(0, 0, _width, _height)];
+// An empty view that shows its layers in perspective.
+- (UIView *)addStage {
+    UIView *stage = [[UIView alloc] initWithFrame:CGRectMake(0, 0, _width, _height)];
     CATransform3D perspective = CATransform3DIdentity;
     perspective.m34 = kPerspective;
-    _stage.layer.sublayerTransform = perspective;
-    _stage.userInteractionEnabled = NO;
-    [self.view addSubview:_stage];
+    stage.layer.sublayerTransform = perspective;
+    stage.userInteractionEnabled = NO;
+    [self.view addSubview:stage];
+    return stage;
+}
+
+- (void)buildViews {
+    _stage = [self addStage];
+    _front = [self addStage];
+    _front.layer.zPosition = kInFront;
     _scrollView = [[UIScrollView alloc] initWithFrame:self.view.bounds];
     _scrollView.contentSize =
         CGSizeMake(_width + MAX(0, (NSInteger)_albums.count - 1) * kGap, _height);
@@ -110,6 +129,8 @@ static const CGFloat kPerspective = -1 / 520.0;
     _titleLabel = MakeLabel(CGRectMake(70, _height - 32, _width - 140, 18), TABold(13),
                             RGBColor(0x9a9da2), nil, 0);
     _titleLabel.textAlignment = NSTextAlignmentCenter;
+    // The black reflection of the cover that turns must not hide the titles.
+    _artistLabel.layer.zPosition = _titleLabel.layer.zPosition = 1.5 * kInFront;
     [self.view addSubview:_titleLabel];
     _playButton =
         TAIcon(@"s-play", nil, CGRectMake(8, _height - 48, 44, 44), self, @selector(toggle));
@@ -146,35 +167,7 @@ static const CGFloat kPerspective = -1 / 520.0;
 
 #pragma mark - covers
 
-// The cover and its fading reflection in one opaque picture: one texture for each cover.
-static UIImage *Mirror(UIImage *cover) {
-    CGFloat side = kSide, height = kReflectionHeight;
-    UIGraphicsBeginImageContextWithOptions(CGSizeMake(side, side + height), YES, 2);
-    CGContextRef context = UIGraphicsGetCurrentContext();
-    [[UIColor blackColor] setFill];
-    UIRectFill(CGRectMake(0, 0, side, side + height));
-    [cover drawInRect:CGRectMake(0, 0, side, side)];
-    CGContextSaveGState(context);
-    CGContextClipToRect(context, CGRectMake(0, side + 1, side, height));
-    CGContextTranslateCTM(context, 0, 2 * side + 1);
-    CGContextScaleCTM(context, 1, -1);
-    [cover drawInRect:CGRectMake(0, 0, side, side)];
-    CGContextRestoreGState(context);
-    // A black gradient: the reflection is black again where the titles start.
-    CGFloat colours[] = {0, 0, 0, 0.6, 0, 0, 0, 1}, locations[] = {0, 0.7};
-    CGColorSpaceRef colourSpace = CGColorSpaceCreateDeviceRGB();
-    CGGradientRef gradient =
-        CGGradientCreateWithColorComponents(colourSpace, colours, locations, 2);
-    CGContextDrawLinearGradient(context, gradient, CGPointMake(0, side),
-                                CGPointMake(0, side + height), kCGGradientDrawsAfterEndLocation);
-    CGGradientRelease(gradient);
-    CGColorSpaceRelease(colourSpace);
-    UIImage *picture = UIGraphicsGetImageFromCurrentImageContext();
-    UIGraphicsEndImageContext();
-    return picture;
-}
-
-// The layer of the album at this index. It shows an empty sleeve until the cover is ready.
+// The layer of the album at this index. It shows an empty sleeve only if the cover is not ready.
 - (CALayer *)layerFor:(NSInteger)index {
     CALayer *layer = _visibleLayers[@(index)];
     if (layer) return layer;
@@ -183,43 +176,45 @@ static UIImage *Mirror(UIImage *cover) {
         [_spareLayers removeLastObject];
     else {
         layer = [CALayer layer];
-        layer.bounds = CGRectMake(0, 0, kSide, kSide + kReflectionHeight);
+        layer.bounds = CGRectMake(0, 0, TAFlowSide, TAFlowSide + TAFlowReflection);
         // The anchor is the centre of the cover, not of the cover with its reflection.
-        layer.anchorPoint = CGPointMake(0.5, kSide / 2 / (kSide + kReflectionHeight));
+        layer.anchorPoint = CGPointMake(0.5, TAFlowSide / 2 / (TAFlowSide + TAFlowReflection));
         layer.opaque = YES;
         layer.edgeAntialiasingMask = 15; // all four edges
     }
-    static UIImage *blank;
-    if (!blank) blank = Mirror(Picture(@"nocover-l"));
-    layer.contents = (__bridge id)blank.CGImage;
+    layer.contents = [self pictureAt:index] ?: [TAFlowCovers emptySleeve];
     _visibleLayers[@(index)] = layer;
     [_stage.layer addSublayer:layer];
-    [self loadCover:index into:layer];
     return layer;
 }
 
-- (void)loadCover:(NSInteger)index into:(CALayer *)layer {
-    TAAlbum *album = _albums[index];
-    __weak TACoverFlowVC *me = self;
-    [TACovers load:album.cover
-               vid:album.firstVid
-              size:TACoverLarge
-              done:^(UIImage *cover) {
-                  if (!cover) return;
-                  TABackground(^{
-                      UIImage *picture = Mirror(cover);
-                      TAMain(^{
-                          TACoverFlowVC *screen = me;
-                          // The layer can show a different album by now.
-                          if (screen && screen->_visibleLayers[@(index)] == layer) {
-                              [CATransaction begin];
-                              [CATransaction setDisableActions:YES];
-                              layer.contents = (__bridge id)picture.CGImage;
-                              [CATransaction commit];
-                          }
-                      });
-                  });
-              }];
+// The picture of this album, or nil if its file is not ready.
+- (id)pictureAt:(NSInteger)index {
+    id picture = _pictures[@(index)] ?: [TAFlowCovers pictureOf:_albums[index]];
+    if (picture) _pictures[@(index)] = picture;
+    return picture;
+}
+
+- (void)coverIsReady {
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    for (NSNumber *index in _visibleLayers) {
+        if (_pictures[index]) continue;
+        id picture = [self pictureAt:index.integerValue];
+        if (picture) [_visibleLayers[index] setContents:picture];
+    }
+    [CATransaction commit];
+}
+
+// Usually all files exist already (see TAApp.m). If not, start with the covers in the centre.
+- (void)prepareCoversAround:(NSInteger)centre {
+    NSMutableArray *albums = [NSMutableArray array];
+    for (NSInteger distance = 0; distance < (NSInteger)_albums.count; distance++) {
+        if (centre + distance < (NSInteger)_albums.count)
+            [albums addObject:_albums[centre + distance]];
+        if (distance && centre - distance >= 0) [albums addObject:_albums[centre - distance]];
+    }
+    [TAFlowCovers prepare:albums];
 }
 
 // Put each cover at its place for the current scroll position. Only the covers that you can see
@@ -244,7 +239,7 @@ static UIImage *Mirror(UIImage *cover) {
         // offset: from the centre, in covers. side: -1 to 1, how far the cover is turned.
         CGFloat offset = i - position, side = MAX(-1, MIN(1, offset));
         layer.position =
-            CGPointMake(_width / 2 + offset * kGap + side * (kNear - kGap), 24 + kSide / 2);
+            CGPointMake(_width / 2 + offset * kGap + side * (kNear - kGap), 24 + TAFlowSide / 2);
         layer.zPosition = -fabs(offset) * 2;
         CATransform3D turn = CATransform3DMakeTranslation(0, 0, -fabs(side) * 95);
         layer.transform = CATransform3DRotate(turn, -side * 66 * M_PI / 180, 0, 1, 0);
@@ -277,13 +272,13 @@ static UIImage *Mirror(UIImage *cover) {
 
 // A tap on the centre cover turns it over. A tap at the side moves to that cover.
 - (void)tap:(UITapGestureRecognizer *)gesture {
-    if (!_albums.count) return;
+    if (!_albums.count || _turns) return;
     if (_open >= 0) {
         [self close];
         return;
     }
     CGFloat x = [gesture locationInView:self.view].x - _width / 2;
-    if (fabs(x) < kSide / 2) {
+    if (fabs(x) < TAFlowSide / 2) {
         [self open];
         return;
     }
@@ -297,6 +292,7 @@ static UIImage *Mirror(UIImage *cover) {
 - (void)open {
     _open = _current;
     [self buildBack:_albums[_open]];
+    [_front.layer addSublayer:_visibleLayers[@(_open)]];
     [self turn:YES then:nil];
 }
 
@@ -325,7 +321,25 @@ static UIImage *Mirror(UIImage *cover) {
     _trackList.dataSource = self;
     _trackList.delegate = self;
     [_back addSubview:_trackList];
+    // During the turn, one half of the back is behind the plane of the screen. Without this
+    // distance, that half goes behind the other covers.
+    _back.layer.zPosition = 2 * kInFront;
     [self.view addSubview:_back];
+}
+
+static void TurnSide(CALayer *side, CATransform3D from, CATransform3D to, NSTimeInterval duration,
+                     NSString *timing, dispatch_block_t done) {
+    CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:@"transform"];
+    animation.fromValue = [NSValue valueWithCATransform3D:from];
+    animation.toValue = [NSValue valueWithCATransform3D:to];
+    animation.duration = duration;
+    animation.timingFunction = [CAMediaTimingFunction functionWithName:timing];
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES]; // no other animation than this one
+    [CATransaction setCompletionBlock:done];
+    side.transform = to;
+    [side addAnimation:animation forKey:@"turn"];
+    [CATransaction commit];
 }
 
 // The turn has two halves. The first side turns until you see its edge. Then the second side turns
@@ -335,44 +349,32 @@ static UIImage *Mirror(UIImage *cover) {
     CATransform3D perspective = CATransform3DIdentity;
     perspective.m34 = kPerspective;
     CATransform3D frontEdge = CATransform3DMakeRotation(M_PI_2, 0, 1, 0);
-    CATransform3D backEdge = CATransform3DScale(CATransform3DRotate(perspective, -M_PI_2, 0, 1, 0),
-                                                kSide / kBackWidth, kSide / kBackHeight, 1);
+    CATransform3D backEdge =
+        CATransform3DScale(CATransform3DRotate(perspective, -M_PI_2, 0, 1, 0),
+                           TAFlowSide / kBackWidth, TAFlowSide / kBackHeight, 1);
     CALayer *first = open ? front : back, *second = open ? back : front;
     CATransform3D firstTo = open ? frontEdge : backEdge;
     CATransform3D secondFrom = open ? backEdge : frontEdge;
     CATransform3D secondTo = open ? perspective : CATransform3DIdentity;
     if (open) back.transform = backEdge;
-    [CATransaction begin];
-    [CATransaction setAnimationDuration:0.22];
-    [CATransaction setAnimationTimingFunction:[CAMediaTimingFunction
-                                                  functionWithName:kCAMediaTimingFunctionEaseIn]];
-    [CATransaction setCompletionBlock:^{
-        [CATransaction begin];
-        [CATransaction setDisableActions:YES];
-        second.transform = secondFrom;
-        [CATransaction commit];
-        [CATransaction begin];
-        [CATransaction setCompletionBlock:done];
-        CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:@"transform"];
-        animation.fromValue = [NSValue valueWithCATransform3D:secondFrom];
-        animation.toValue = [NSValue valueWithCATransform3D:secondTo];
-        animation.duration = 0.26;
-        animation.timingFunction =
-            [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
-        second.transform = secondTo;
-        [second addAnimation:animation forKey:@"t"];
-        [CATransaction commit];
-    }];
-    CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:@"transform"];
-    animation.toValue = [NSValue valueWithCATransform3D:firstTo];
-    first.transform = firstTo;
-    [first addAnimation:animation forKey:@"t"];
-    [CATransaction commit];
+    CALayer *visible = first.presentationLayer ?: first; // the last turn can still move
+    _turns++;
+    TurnSide(first, visible.transform, firstTo, kFirstHalf, kCAMediaTimingFunctionEaseIn, ^{
+        TurnSide(second, secondFrom, secondTo, kSecondHalf, kCAMediaTimingFunctionEaseOut, ^{
+            _turns--;
+            if (done) done();
+        });
+    });
 }
 
 - (void)close {
     UIView *back = _back;
-    [self turn:NO then:^{ [back removeFromSuperview]; }];
+    [self turn:NO
+          then:^{
+              [back removeFromSuperview];
+              for (CALayer *cover in [_front.layer.sublayers copy])
+                  [_stage.layer addSublayer:cover];
+          }];
     _trackList = nil;
     _open = -1;
 }

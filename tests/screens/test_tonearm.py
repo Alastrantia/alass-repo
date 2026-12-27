@@ -1,10 +1,12 @@
 """Uses each screen of Tonearm on the Mac. All songs come from the stand-in for YouTube."""
 import time
+from pathlib import Path
 
 import pytest
 
 from client import wait_for
 from music import LYRICS, SONGS
+from package import OUT
 
 SEARCH, SONGS_TAB, ALBUMS, MIXTAPES = range(4)
 
@@ -144,10 +146,65 @@ def test_next_song_follows_at_the_end(player):
 
 def test_cover_flow(tonearm, check_screen):
     tonearm.do("flow 1")
-    time.sleep(1.5)  # the covers load
+    time.sleep(1.5)  # the screen turns
     check_screen(tonearm, "cover flow")
     tonearm.do("flow 0")
     wait_for(lambda: not tonearm.json("isflow")["open"])
+
+
+def test_all_covers_are_there_immediately(tonearm):
+    """The app makes the pictures some seconds after its start, not when you turn the phone."""
+    folder = Path(tonearm.ask("folder").decode().strip('"')).parent
+    albums = tonearm.json("player")["albums"]
+    wait_for(lambda: len(list(folder.glob("**/Flow/*.pixels"))) == albums, 15, "the app makes no pictures")
+    tonearm.do("flow 1")
+    state = wait_for(lambda: (state := tonearm.json("isflow"))["open"] and state.get("covers") and state)
+    assert state["ready"] == state["covers"], "a cover is not ready"
+    tonearm.do("flow 0")
+    wait_for(lambda: not tonearm.json("isflow")["open"])
+
+
+@pytest.mark.parametrize("opens", [True, False])
+def test_the_turning_cover_is_in_front(tonearm, phone, opens):
+    """This was wrong until 2026-12-27: the left half of the turning side was behind the other covers."""
+    tonearm.do("flow 1")
+    time.sleep(1.2)
+    if not opens:
+        tonearm.do("turn 1")
+        time.sleep(.8)
+    tonearm.do("turn .1")  # ten times slower
+    time.sleep(3.2 if opens else 1.2)  # the white side is half turned
+    picture = tonearm.picture().convert("L")
+    folder = OUT / "pictures" / tonearm.name / phone
+    folder.mkdir(parents=True, exist_ok=True)
+    picture.save(folder / f"cover flow turn {opens}.png")
+    time.sleep(2.4 if opens else 4)
+    if opens:
+        tonearm.do("turn 1")
+        time.sleep(.8)
+    tonearm.do("flow 0")
+    wait_for(lambda: not tonearm.json("isflow")["open"])
+    # The page with the songs is white. Its left half has the same width as the right one, or more.
+    row = [picture.getpixel((x, picture.height // 2)) > 200 for x in range(picture.width)]
+    left, right = sum(row[:len(row) // 2]), sum(row[len(row) // 2:])
+    assert left > 40 and right > 40, (left, right)
+
+
+def test_the_title_stays_during_the_turn(tonearm):
+    """The reflection of the turning cover is black, and the title is below the cover."""
+    tonearm.do("flow 1")
+    time.sleep(1.2)
+    tonearm.do("turn .1")
+    time.sleep(.8)  # the cover turns a little
+    picture = tonearm.picture().convert("L")
+    time.sleep(5)
+    tonearm.do("turn 1")
+    time.sleep(.8)
+    tonearm.do("flow 0")
+    wait_for(lambda: not tonearm.json("isflow")["open"])
+    width, height = picture.size
+    title = picture.crop((width // 2 - 100, height - 104, width // 2 + 100, height - 64))
+    assert title.getextrema()[1] > 200, "no title"
 
 
 @pytest.mark.parametrize("turns", ["10", "101", "1010", "10101010"])  # 1 = landscape

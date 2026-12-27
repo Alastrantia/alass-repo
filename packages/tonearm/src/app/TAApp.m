@@ -1,4 +1,5 @@
 // The app delegate and main(): start the app, and react to rotation and to app events.
+#import "TAFlowCovers.h"
 #import "TARootNav.h"
 #import "TAScreens.h"
 
@@ -41,6 +42,7 @@ static UINavigationController *gRoot;
     [self observeEvents];
     // Continue the downloads a little later, so that the start of the app stays fast.
     [[TADownloads shared] performSelector:@selector(resumePending) withObject:nil afterDelay:2];
+    [self libraryChanged];
     return YES;
 }
 
@@ -68,6 +70,18 @@ static UINavigationController *gRoot;
                    name:UIDeviceOrientationDidChangeNotification
                  object:nil];
     [center addObserver:self selector:@selector(showProblem:) name:@"TAProblem" object:nil];
+    [center addObserver:self selector:@selector(libraryChanged) name:TALibraryChanged object:nil];
+}
+
+// Make the pictures of new covers now, so that Cover Flow never has to wait for them.
+- (void)libraryChanged {
+    SEL prepare = @selector(prepareCoverFlow);
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:prepare object:nil];
+    [self performSelector:prepare withObject:nil afterDelay:3];
+}
+
+- (void)prepareCoverFlow {
+    [TAFlowCovers prepare:[TALibrary shared].albums];
 }
 
 - (void)showProblem:(NSNotification *)note {

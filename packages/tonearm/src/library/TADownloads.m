@@ -190,12 +190,14 @@ static unsigned long long FolderSize(NSString *folder) {
 }
 
 + (unsigned long long)cacheBytes {
-    return FolderSize(TACaches(@"Stream")) + FolderSize(TACaches(@"Covers"));
+    return FolderSize(TACaches(@"Stream")) + FolderSize(TACaches(@"Covers")) +
+           FolderSize(TACaches(@"Flow"));
 }
 
 + (void)clearCache {
     [TAStream trimCache:0 keep:nil];
     [[NSFileManager defaultManager] removeItemAtPath:TACaches(@"Covers") error:NULL];
+    [[NSFileManager defaultManager] removeItemAtPath:TACaches(@"Flow") error:NULL];
     TACaches(@"Covers/x"); // TACaches makes the parent folders, so this makes Covers again
 }
 @end

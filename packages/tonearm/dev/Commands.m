@@ -56,6 +56,7 @@ static NSDictionary *PlayerState(void) {
         @"repeat" : @(player.repeat),
         @"equalizer" : @(player.engine.eqPreset),
         @"songs" : @(library.songs.count),
+        @"albums" : @(library.albums.count),
         @"mixtapes" : @(library.playlists.count),
         @"downloaded" : [library.songs valueForKeyPath:@"@sum.downloaded"],
         @"waitingDownloads" : @([TADownloads shared].pending)
@@ -112,7 +113,14 @@ static void SelectTab(NSInteger index) {
     [TestServer addCommand:@"isflow"
                      block:^id(NSString *argument) {
                          id screen = Root().presentedViewController;
-                         return @{@"open" : @([screen isKindOfClass:[TACoverFlowVC class]])};
+                         if (![screen isKindOfClass:[TACoverFlowVC class]]) return @{@"open" : @NO};
+                         NSDictionary *layers = [screen valueForKey:@"_visibleLayers"];
+                         NSDictionary *pictures = [screen valueForKey:@"_pictures"];
+                         return @{
+                             @"open" : @YES,
+                             @"covers" : @(layers.count),
+                             @"ready" : @(pictures.count)
+                         };
                      }];
     [TestServer addCommand:@"folder" block:^id(NSString *argument) { return TADocs(@""); }];
 }
@@ -147,6 +155,13 @@ static void SelectTab(NSInteger index) {
               [PlayerScreen() ? Root() : Tab() popViewControllerAnimated:YES];
           }];
     [self on:@"flow" do:^(NSString *argument) { [Root() showCoverFlow:argument.boolValue]; }];
+    [self on:@"turn" // turns the cover in the centre over or back, with this speed
+          do:^(NSString *argument) {
+              UIViewController *screen = Root().presentedViewController;
+              screen.view.layer.speed = argument.floatValue;
+              BOOL isOpen = [[screen valueForKey:@"_open"] integerValue] >= 0;
+              [screen performSelector:isOpen ? @selector(close) : @selector(open)];
+          }];
 }
 
 #if TARGET_OS_MACCATALYST

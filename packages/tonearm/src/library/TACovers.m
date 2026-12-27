@@ -112,6 +112,11 @@ static UIImage *SquareCover(UIImage *image, int pixels) {
     return nil;
 }
 
++ (UIImage *)loadNow:(NSString *)url vid:(NSString *)vid size:(TACoverSize)size {
+    NSString *key = [self key:url vid:vid size:size];
+    return key ? [self fetch:url vid:vid size:size key:key keep:NO] : nil;
+}
+
 + (void)load:(TATrack *)track size:(TACoverSize)size done:(void (^)(UIImage *))done {
     [self load:track.cover vid:track.vid size:size done:done];
 }
