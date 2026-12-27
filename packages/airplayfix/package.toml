@@ -1,0 +1,14 @@
+id = "dev.alass.airplayfix"
+name = "AirPlayFix"
+version = "1.2"
+section = "Tweaks"
+summary = "Plays music from iOS 6 on new AirPlay speakers, such as the HomePod."
+depends = ["mobilesubstrate", "firmware (>= 6.0)", "firmware (<< 7.0)"]
+restart = ["mediaserverd"]
+
+[[tweak]]
+name = "AirPlayFix"
+sources = ["src/*.c"]
+shared = ["Section.c"]
+executables = ["mediaserverd"]
+frameworks = ["CoreFoundation"]
