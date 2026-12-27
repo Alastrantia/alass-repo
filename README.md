@@ -19,3 +19,7 @@ These packages give an old iPhone some of the features of a new one. They are fo
 All packages work on an iPhone 4 with iOS 6.1.3. For the iPhone 4S and the iPhone 5, there are only automatic tests: nobody used the packages on these phones yet.
 
 This repo is not from Apple, Anthropic or Google.
+
+## Made with AI
+
+This repo is AI generated. Claude, an AI model from Anthropic, wrote the code, the tests and the texts, and made the pictures. Alastrantia had the ideas, made the decisions and used the packages on a real iPhone 4.
