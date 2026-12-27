@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linen</title>
+<link rel="icon" href="icon.png">
+<style>
+/* The look of the Settings app in iOS 6. The page must also work in Safari of iOS 6. */
+* { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box }
+html { -webkit-text-size-adjust: none; background: #d3d7dd url(linen.png) }
+@media (-webkit-min-device-pixel-ratio: 1.5) { html { -webkit-background-size: 64px; background-size: 64px } }
+body { max-width: 640px; margin: 0 auto; padding: 20px 10px; font: 17px/22px "Helvetica Neue", Helvetica, Arial, sans-serif; color: #000 }
+a { color: #324f85; text-decoration: none }
+header { display: table; margin: 0 5px 20px }
+header img, header div { display: table-cell; vertical-align: middle }
+header div { padding-left: 14px }
+h1 { font-size: 26px; line-height: 30px; color: #2b3647; text-shadow: 0 1px 0 #fff }
+header p, h2, .note { color: #4c566c; text-shadow: 0 1px 0 rgba(255, 255, 255, .8) }
+h2 { margin: 22px 10px 8px; font-size: 17px }
+ul, ol { list-style: none; border: 1px solid #a7abb0; border-radius: 10px; background: #f9f9f9; -webkit-box-shadow: 0 1px 0 #fff; box-shadow: 0 1px 0 #fff; margin-bottom: 20px }
+li { padding: 11px 12px; border-top: 1px solid #d1d4d8 }
+li:first-child { border-top: 0 }
+ol { counter-reset: step }
+ol li { position: relative; padding-left: 40px }
+ol li:before { counter-increment: step; content: counter(step); position: absolute; left: 14px; font-weight: bold; color: #324f85 }
+.link { padding: 0 }
+.link a { display: block; position: relative; padding: 11px 34px 11px 12px; font-weight: bold; color: #000 }
+.link a:after { content: ""; position: absolute; right: 15px; top: 50%; width: 8px; height: 8px; margin-top: -5px; border: solid #8c8f94; border-width: 3px 3px 0 0; -webkit-transform: rotate(45deg); transform: rotate(45deg) }
+.link a:active { color: #fff; background: #0f71ea }
+.package a { min-height: 80px; padding-left: 82px }
+.package img { position: absolute; left: 12px; top: 11px }
+.package b, .package span { display: block }
+.package span { font-weight: normal; font-size: 14px; line-height: 18px; color: #6b7079; margin-top: 2px }
+.screens { margin: 0 -10px 20px; padding: 0 10px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch }
+.screens img { margin-right: 12px }
+.note { margin: 0 10px 20px; font-size: 14px; line-height: 19px; text-align: center }
+code { font: 15px/20px Courier, monospace; word-break: break-all }
+</style>
+</head>
+<body>
+<header><img src="icon.png" width="76" height="76" alt=""><div><h1>Linen</h1><p>Modern features for iOS 6</p></div></header>
+<ul><li class="link package"><a href="tonearm/"><img src="tonearm/icon.png" width="57" height="57" alt=""><b>Tonearm</b><span>A music player with a turntable. It plays songs from YouTube on iOS 6.</span></a></li><li class="link package"><a href="parley/"><img src="parley/icon.png" width="57" height="57" alt=""><b>Parley</b><span>An app for the Claude API on iOS 6. It needs your own API key.</span></a></li><li class="link package"><a href="airpods/"><img src="airpods/icon.png" width="57" height="57" alt=""><b>AirPods</b><span>AirPods for iOS 6: battery levels, noise control and settings.</span></a></li><li class="link package"><a href="airplayfix/"><img src="airplayfix/icon.png" width="57" height="57" alt=""><b>AirPlayFix</b><span>Plays music from iOS 6 on new AirPlay speakers, such as the HomePod.</span></a></li><li class="link package"><a href="wpa3fix/"><img src="wpa3fix/icon.png" width="57" height="57" alt=""><b>WPA3Fix</b><span>Connects iOS 6 to Wi-Fi networks that offer WPA2 and WPA3 together.</span></a></li></ul>
+<h2>Install</h2>
+<ol><li>Open Cydia on your iPhone.</li><li>Touch <b>Sources</b>, <b>Edit</b>, <b>Add</b>.</li><li>Type <code>https://alastrantia.github.io/linen/</code></li><li>Open the new source and install a package.</li></ol>
+<p class="note">You must have a jailbroken iPhone 4, iPhone 4S or iPhone 5 with iOS 6. If Cydia shows an error about a certificate, open <a href="http://tlsroot.litten.ca">tlsroot.litten.ca</a> in Safari on the phone first.</p>
+<ul><li class="link"><a href="https://github.com/Alastrantia/linen">Source code</a></li></ul>
+</body>
+</html>

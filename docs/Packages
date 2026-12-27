@@ -1,0 +1,94 @@
+Package: dev.alass.tonearm
+Name: Tonearm
+Version: 1.1
+Architecture: iphoneos-arm
+Section: Multimedia
+Installed-Size: 2877
+Depends: firmware (>= 6.0), firmware (<< 7.0)
+Maintainer: Alastrantia
+Author: Alastrantia
+Homepage: https://github.com/Alastrantia/linen
+Depiction: https://alastrantia.github.io/linen/tonearm/
+Icon: file:///Applications/Tonearm.app/Icon@2x.png
+Description: A music player with a turntable. It plays songs from YouTube on iOS 6.
+Filename: debs/dev.alass.tonearm_1.1_iphoneos-arm.deb
+Size: 2631266
+MD5sum: 4c824a02ade552cfe1a20c8616ad868a
+SHA1: 249e76251dc8f987cb817de07e6244fad752d72d
+SHA256: e05cc8e8f9790c412f9b2cb9798d5f5ecb843f8db8a5980b7ce5ac9ae1b7326d
+
+Package: dev.alass.parley
+Name: Parley
+Version: 1.0
+Architecture: iphoneos-arm
+Section: Social
+Installed-Size: 2282
+Depends: firmware (>= 6.0), firmware (<< 7.0)
+Maintainer: Alastrantia
+Author: Alastrantia
+Homepage: https://github.com/Alastrantia/linen
+Depiction: https://alastrantia.github.io/linen/parley/
+Icon: file:///Applications/Parley.app/Icon@2x.png
+Description: An app for the Claude API on iOS 6. It needs your own API key.
+Filename: debs/dev.alass.parley_1.0_iphoneos-arm.deb
+Size: 2031956
+MD5sum: c800077f205415670c7c34acb652b110
+SHA1: 0712eadd238d1940e20b1fe892ffce0b064dbd30
+SHA256: 6926c80f620ca105f84f4c7d6169a6eb0042347f36f5fda31a592db2ecbf4d53
+
+Package: dev.alass.airpods
+Name: AirPods
+Version: 1.2
+Architecture: iphoneos-arm
+Section: Tweaks
+Installed-Size: 643
+Depends: mobilesubstrate, firmware (>= 6.1.3), firmware (<< 7.0)
+Maintainer: Alastrantia
+Author: Alastrantia
+Homepage: https://github.com/Alastrantia/linen
+Depiction: https://alastrantia.github.io/linen/airpods/
+Icon: file:///Library/Linen/airpods.png
+Description: AirPods for iOS 6: battery levels, noise control and settings.
+Filename: debs/dev.alass.airpods_1.2_iphoneos-arm.deb
+Size: 440528
+MD5sum: f0e155c955fd6d8595e271d9e3b09926
+SHA1: 391fe3a9299131ec818f390e9efab1740ec20126
+SHA256: 2f183390c370c00195b2e1069eab9430096fda85d9d9f0d033deca20d24a1ec8
+
+Package: dev.alass.airplayfix
+Name: AirPlayFix
+Version: 1.2
+Architecture: iphoneos-arm
+Section: Tweaks
+Installed-Size: 66
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Maintainer: Alastrantia
+Author: Alastrantia
+Homepage: https://github.com/Alastrantia/linen
+Depiction: https://alastrantia.github.io/linen/airplayfix/
+Icon: file:///Library/Linen/airplayfix.png
+Description: Plays music from iOS 6 on new AirPlay speakers, such as the HomePod.
+Filename: debs/dev.alass.airplayfix_1.2_iphoneos-arm.deb
+Size: 20366
+MD5sum: ede59cd60c14c2303025ebc5f458ad00
+SHA1: 102098d7262c590e20a1ed05107babf156d62115
+SHA256: 0a6e7bd563c4e9126bf87edba88b8dcbabb0f46705d703a411430ae8681c3dba
+
+Package: dev.alass.wpa3fix
+Name: WPA3Fix
+Version: 1.2
+Architecture: iphoneos-arm
+Section: Tweaks
+Installed-Size: 78
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Maintainer: Alastrantia
+Author: Alastrantia
+Homepage: https://github.com/Alastrantia/linen
+Depiction: https://alastrantia.github.io/linen/wpa3fix/
+Icon: file:///Library/Linen/wpa3fix.png
+Description: Connects iOS 6 to Wi-Fi networks that offer WPA2 and WPA3 together.
+Filename: debs/dev.alass.wpa3fix_1.2_iphoneos-arm.deb
+Size: 33022
+MD5sum: 193b727b5510afe5ae104ba1e1e7e9c4
+SHA1: f02fd26b1d6a004f1f64d154ced3689f476fbbad
+SHA256: 9f5c61b8b888e41c350e80b26f95e34cfbbf580ee3ded6188285e3e334356a2d
