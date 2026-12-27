@@ -1,4 +1,5 @@
 #import "PRLPhotoVC.h"
+#import "ui/Gestures.h"
 #import "PRLCore.h"
 
 @interface PRLPhotoVC () <UIScrollViewDelegate>
@@ -31,9 +32,7 @@
     [scroll addSubview:_picture];
     [self.view addSubview:scroll];
     self.view.accessibilityLabel = Tr(@"Photo");
-    [self.view
-        addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self
-                                                                     action:@selector(close)]];
+    AddGesture(self.view, [UITapGestureRecognizer class], self, @selector(close));
 }
 
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scroll {

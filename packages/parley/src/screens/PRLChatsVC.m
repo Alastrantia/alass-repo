@@ -35,9 +35,7 @@
     _table.delegate = self;
     _table.tableHeaderView = [self searchHeader];
     [self.view addSubview:_table];
-    [_table addGestureRecognizer:[[UILongPressGestureRecognizer alloc]
-                                     initWithTarget:self
-                                             action:@selector(showMenu:)]];
+    AddGesture(_table, [UILongPressGestureRecognizer class], self, @selector(showMenu:));
     _emptyLabel = PRLPaperLabel(CGRectMake(30, 150, 260, 60), PRLSerifFont(20), PRLFadedInk);
     _emptyLabel.numberOfLines = 2;
     _emptyLabel.textAlignment = NSTextAlignmentCenter;

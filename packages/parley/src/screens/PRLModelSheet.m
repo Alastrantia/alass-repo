@@ -56,8 +56,7 @@ NSString *PRLCostText(double cost) {
 - (void)build {
     _shade = [[UIView alloc] initWithFrame:self.bounds];
     _shade.backgroundColor = [UIColor blackColor];
-    [_shade addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self
-                                                                         action:@selector(close)]];
+    AddGesture(_shade, [UITapGestureRecognizer class], self, @selector(close));
     [self addSubview:_shade];
     CGFloat height = PRLBarHeight + InfoHeight + WheelHeight;
     _panel =

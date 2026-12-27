@@ -2,6 +2,7 @@
 #import "APPods.h"
 #import "APModel.h"
 #import "APResources.h"
+#import "ui/Gestures.h"
 #import "APStage.h"
 #import <QuartzCore/QuartzCore.h>
 
@@ -73,9 +74,7 @@ static APPopupController *controller;
     _shade = [[UIView alloc] initWithFrame:self.view.bounds];
     _shade.backgroundColor = [UIColor colorWithWhite:0 alpha:.45];
     _shade.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    [_shade
-        addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self
-                                                                     action:@selector(slideOut)]];
+    AddGesture(_shade, [UITapGestureRecognizer class], self, @selector(slideOut));
     [self.view addSubview:_shade];
     [self addPanel];
 
@@ -134,8 +133,7 @@ static UIImage *PanelShadow(void) {
     shadow.frame = CGRectMake(0, -ShadowHeight, PanelWidth, ShadowHeight);
     [_panel addSubview:background];
     [_panel addSubview:shadow];
-    [_panel addGestureRecognizer:[[UIPanGestureRecognizer alloc] initWithTarget:self
-                                                                         action:@selector(drag:)]];
+    AddGesture(_panel, [UIPanGestureRecognizer class], self, @selector(drag:));
     [self.view addSubview:_panel];
 }
 

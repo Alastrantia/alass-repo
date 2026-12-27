@@ -2,6 +2,7 @@
 // It also imports the other skin headers, so one import gives all controls.
 #import "TAPlayer.h"
 #import "ui/Alerts.h"
+#import "ui/Gestures.h"
 #import "ui/Pictures.h"
 
 // Fonts. See DESIGN.md for the sizes. TAHand is the hand on the cassette label.

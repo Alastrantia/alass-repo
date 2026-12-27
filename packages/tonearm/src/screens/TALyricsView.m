@@ -18,9 +18,7 @@
         _textView.editable = NO;
         _textView.indicatorStyle = UIScrollViewIndicatorStyleWhite;
         [self addSubview:_textView];
-        [_textView
-            addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self
-                                                                         action:@selector(close)]];
+        AddGesture(_textView, [UITapGestureRecognizer class], self, @selector(close));
         _spinner = [[UIActivityIndicatorView alloc]
             initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhite];
         _spinner.center = CGPointMake(160, 160);

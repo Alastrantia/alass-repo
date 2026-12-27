@@ -128,9 +128,7 @@ CGFloat TADeckHeight(void) {
         TAPlayer *player = [TAPlayer shared];
         [player seek:fraction * player.duration];
     };
-    [_pages
-        addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self
-                                                                     action:@selector(tapArt:)]];
+    AddGesture(_pages, [UITapGestureRecognizer class], self, @selector(tapArt:));
     _spinner = [[UIActivityIndicatorView alloc]
         initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhiteLarge];
     _spinner.center = CGPointMake(160, 160);

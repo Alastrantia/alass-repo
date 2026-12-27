@@ -102,9 +102,7 @@ static const CGFloat kPerspective = -1 / 520.0;
     _scrollView.showsHorizontalScrollIndicator = NO;
     _scrollView.decelerationRate = UIScrollViewDecelerationRateFast;
     [self.view addSubview:_scrollView];
-    [_scrollView
-        addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self
-                                                                     action:@selector(tap:)]];
+    AddGesture(_scrollView, [UITapGestureRecognizer class], self, @selector(tap:));
     _artistLabel = MakeLabel(CGRectMake(70, _height - 52, _width - 140, 20), TABold(15),
                              [UIColor whiteColor], nil, 0);
     _artistLabel.textAlignment = NSTextAlignmentCenter;

@@ -152,9 +152,7 @@ static const CGFloat kNumberWidth = 38;    // the number column of the compact r
         [self.contentView addSubview:_text];
         _cover = [[TACoverView alloc] initWithFrame:CGRectMake(0, 0, kCoverWidth, kCoverHeight)];
         [self.contentView addSubview:_cover];
-        [self addGestureRecognizer:[[UILongPressGestureRecognizer alloc]
-                                       initWithTarget:self
-                                               action:@selector(held:)]];
+        AddGesture(self, [UILongPressGestureRecognizer class], self, @selector(held:));
         self.noLine = YES; // the text view draws it
     }
     return self;

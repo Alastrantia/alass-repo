@@ -1,5 +1,6 @@
 // The look of the app: a notebook with a leather cover. Fonts, colours and buttons.
 #import "ui/Alerts.h"
+#import "ui/Gestures.h"
 #import "ui/Pictures.h"
 
 // Helvetica is for the app and the user. Palatino is for Claude.

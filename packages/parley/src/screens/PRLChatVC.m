@@ -130,13 +130,10 @@
 }
 
 - (void)addGestures {
-    [_list addGestureRecognizer:[[UILongPressGestureRecognizer alloc]
-                                    initWithTarget:self
-                                            action:@selector(showMenu:)]];
+    AddGesture(_list, [UILongPressGestureRecognizer class], self, @selector(showMenu:));
     UITapGestureRecognizer *tap =
-        [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(hideKeyboard)];
+        AddGesture(_list, [UITapGestureRecognizer class], self, @selector(hideKeyboard));
     tap.cancelsTouchesInView = NO;
-    [_list addGestureRecognizer:tap];
 }
 
 - (void)hideKeyboard {

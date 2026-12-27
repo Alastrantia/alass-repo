@@ -76,8 +76,7 @@ static const double kSlowReel = 0.6;  // the left reel turns more slowly than th
     tape.isAccessibilityElement = YES;
     tape.accessibilityLabel = _playlist.name;
     tape.accessibilityTraits = UIAccessibilityTraitButton;
-    [tape addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self
-                                                                       action:@selector(tapTape)]];
+    AddGesture(tape, [UITapGestureRecognizer class], self, @selector(tapTape));
     _leftReel = [[UIImageView alloc] initWithImage:Picture(@"reel")];
     _leftReel.center = CGPointMake(89, 81.5);
     [tape addSubview:_leftReel];

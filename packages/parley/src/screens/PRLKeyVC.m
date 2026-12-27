@@ -43,9 +43,7 @@
     if ([PRLSettings key])
         [self addButton:Tr(@"Remove the Key") isLight:YES action:@selector(removeKey)];
     _scroll.contentSize = CGSizeMake(320, _y + 10);
-    [_scroll addGestureRecognizer:[[UITapGestureRecognizer alloc]
-                                      initWithTarget:_field
-                                              action:@selector(resignFirstResponder)]];
+    AddGesture(_scroll, [UITapGestureRecognizer class], _field, @selector(resignFirstResponder));
     NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
     [center addObserver:self
                selector:@selector(keyboardWillChange:)

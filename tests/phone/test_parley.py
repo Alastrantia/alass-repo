@@ -124,3 +124,13 @@ def test_settings(parley, check_screen):
     check_screen(parley, "settings")
     parley.finger.tap(*BACK)
     check_screen(parley, "chats")
+
+
+def test_a_touch_while_the_screen_changes(chat):
+    """The finger is on the old chat, a new chat replaces it, and then the finger goes up."""
+    for seconds in (.3, .45, .55, .65):
+        touch = threading.Thread(target=chat.finger.do, args=("hold", 150, 250, seconds))
+        touch.start()
+        chat.do("new")
+        touch.join()
+    assert chat.screen() == "PRLChatVC"

@@ -142,9 +142,7 @@ static UIImage *DiscImage(UIImage *cover) {
         [self addSubview:_key45];
         [self updateSpeedKeys];
         _grab = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 76, 90)];
-        [_grab
-            addGestureRecognizer:[[UIPanGestureRecognizer alloc] initWithTarget:self
-                                                                         action:@selector(pan:)]];
+        AddGesture(_grab, [UIPanGestureRecognizer class], self, @selector(pan:));
         [_board addSubview:_grab];
         _armAngle = ArmAngle(kRestRadius);
     }

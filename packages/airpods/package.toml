@@ -17,6 +17,7 @@ executables = ["BTServer"]
 [[tweak]]
 name = "AirPods"
 sources = ["src/common/*.m", "src/springboard/*.m"]
+shared = ["ui/Gestures.m"]
 bundles = ["com.apple.springboard"]
 frameworks = ["Foundation", "UIKit", "QuartzCore", "CoreGraphics"]
 
