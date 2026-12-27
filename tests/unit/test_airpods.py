@@ -6,6 +6,7 @@ each other. Only the Bluetooth stack is a stand-in: the test decides what the Ai
 import ctypes
 import json
 import os
+import plistlib
 import queue
 import re
 import socket
@@ -522,6 +523,22 @@ def test_the_phone_claims_the_airpods_when_it_plays(stack, phone):
     phone.do("play")
     confirm_all(stack, .3)
     assert 1 in sent_settings(stack, OWNER, before)
+
+
+def test_the_buttons_of_the_app(stack, phone, hub):
+    device = {"DeviceIdVendor": 76, "DeviceIdProduct": 0x2014, "LastSeenTime": 1}
+    (hub[1] / "paired.plist").write_bytes(plistlib.dumps({ADDRESS: device}))
+    phone.do("bluetooth on")
+    phone.do("touch disconnect")
+    phone.wait_quietly(.3)
+    phone.do("later 0")
+    assert phone.state["disconnectRequests"] == 1
+    phone.do("bluetooth off")
+    before = phone.state["connectRequests"]
+    phone.do("touch connect")
+    phone.wait_quietly(.3)
+    phone.do("later 0")
+    assert phone.state["connectRequests"] == before + 1
 
 
 def test_connects_again_when_another_device_takes_the_place(stack, phone):

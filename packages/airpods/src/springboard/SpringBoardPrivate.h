@@ -2,6 +2,7 @@
 #import <UIKit/UIKit.h>
 
 @interface BluetoothDevice : NSObject
+- (void)disconnect;
 - (NSString *)name;
 - (NSString *)address;
 - (unsigned)connectedServices;

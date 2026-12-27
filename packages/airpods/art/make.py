@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws all pictures in ../res. All of them are for the Retina display (@2x).
+"""Draws all pictures in ../res and ../app. Most of them are for the Retina display (@2x).
 
 You can have your own pictures in ../res.local. The build tool then uses them for your phone, but
 not for the packages that others download.
@@ -14,7 +14,9 @@ import battery
 import noise
 import products
 
-RES = Path(__file__).resolve().parent.parent / "res"
+PACKAGE = Path(__file__).resolve().parent.parent
+RES, APP = PACKAGE / "res", PACKAGE / "app"
+ICON_SIZES = {"Icon": 57, "Icon@2x": 114, "Icon-60@2x": 120, "Icon-Small": 29, "Icon-Small@2x": 58}
 BUD_HEIGHT, CASE_HEIGHT, REFLECTION = 128, 104, 34
 
 # APModel.m uses these names.
@@ -87,10 +89,38 @@ def make_icon():
     save(icon.resize((size, size), Image.LANCZOS), "icon")
 
 
+def launch(height):
+    """The app without its content: the navigation bar and the striped page of iOS 6."""
+    bar = battery.gradient([(0, (190, 204, 221)), (.5, (137, 158, 185)), (1, (88, 115, 151))], np.linspace(0, 1, 88))
+    dark = np.linspace((211, 216, 226), (197, 202, 212), height - 128)
+    picture = np.zeros((height, 640, 3))
+    picture[:40] = picture[126:128] = (63, 92, 128)
+    picture[40:126] = np.asarray(bar)[1:87, None, :3]
+    picture[40] = (239, 242, 247)
+    picture[128:] = dark[:, None]
+    is_light = (np.arange(640) + 14) % 16 < 11
+    picture[128:, is_light] += 3
+    picture[128:140] *= np.linspace(.81, 1, 12)[:, None, None]  # the shadow of the bar
+    return Image.fromarray(picture.astype(np.uint8))
+
+
+def make_app():
+    """The icons and the launch pictures."""
+    with Image.open(PACKAGE / "icon.png") as icon:  # from brand/icons.py
+        # An app from Cydia is in /Applications. iOS 6 does not make round corners for these apps, so
+        # the icon must have them.
+        for name, size in ICON_SIZES.items():
+            icon.convert("RGBA").resize((size, size), Image.LANCZOS).save(APP / f"{name}.png", optimize=True)
+    launch(960).save(APP / "Default@2x.png", optimize=True)
+    launch(1136).save(APP / "Default-568h@2x.png", optimize=True)  # for the full iPhone 5 screen
+    launch(960).resize((320, 480), Image.LANCZOS).save(APP / "Default.png", optimize=True)
+
+
 if __name__ == "__main__":
     RES.mkdir(exist_ok=True)
     with ProcessPoolExecutor(4) as pool:
-        jobs = [pool.submit(make_batteries), pool.submit(make_noise_modes), pool.submit(make_icon)]
+        jobs = [pool.submit(make_batteries), pool.submit(make_noise_modes), pool.submit(make_icon),
+                pool.submit(make_app)]
         jobs += [pool.submit(make_earbuds, model) for model in products.BUDS]
         jobs += [pool.submit(make_headphones, name) for name in HEADPHONES]
         for job in jobs:

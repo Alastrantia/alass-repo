@@ -11,6 +11,7 @@
 #import "APPopup.h"
 #import "APResources.h"
 #import "SpringBoardPrivate.h"
+#include <notify.h>
 
 static APConnection *connection;
 static NSTimeInterval timeOffset;
@@ -28,6 +29,8 @@ NSString *APText(NSString *key) {
 BOOL APPreference(NSString *key, BOOL standard) {
     return standard;
 }
+
+const char *const APConnect = "test.connect", *const APDisconnect = "test.disconnect";
 
 void APPreloadImages(int product) {}
 
@@ -53,7 +56,7 @@ static int popupCount;
 // ---- stand-ins for iOS ----
 
 static BOOL isBluetoothConnected, isPlaying, isScreenOff;
-static int connectRequests;
+static int connectRequests, disconnectRequests;
 static float volume = .5;
 static NSString *deviceAddress = @"00:00:00:00:20:14";
 
@@ -66,6 +69,9 @@ static NSString *deviceAddress = @"00:00:00:00:20:14";
 }
 - (unsigned)connectedServices {
     return BluetoothServiceMusic;
+}
+- (void)disconnect {
+    disconnectRequests++;
 }
 @end
 
@@ -167,6 +173,7 @@ static NSDictionary *State(void) {
         @"volume" : @(volume),
         @"popups" : @(popupCount),
         @"connectRequests" : @(connectRequests),
+        @"disconnectRequests" : @(disconnectRequests),
     };
 }
 
@@ -211,6 +218,8 @@ static void Run(NSString *line) {
     } else if ([command isEqual:@"screen"]) { // "on" or "off"
         isScreenOff = [words[1] isEqual:@"off"];
         if (!isScreenOff) [connection screenDidTurnOn];
+    } else if ([command isEqual:@"touch"]) { // "connect" or "disconnect": a button of the app
+        notify_post([words[1] isEqual:@"connect"] ? APConnect : APDisconnect);
     } else if ([command isEqual:@"later"]) {
         timeOffset += [words[1] doubleValue];
     }

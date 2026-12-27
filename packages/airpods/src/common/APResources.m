@@ -4,8 +4,14 @@
 #include <dlfcn.h>
 #include <notify.h>
 
-#define RESOURCES @"/Library/Application Support/AirPods/"
+#if TARGET_OS_MACCATALYST // the screen tests: everything is in the app, or in the folder of the
+                          // test
+#define RESOURCES [NSBundle mainBundle].resourcePath
+#define PREFERENCES [@(getenv("ALASS_HOME")) stringByAppendingPathComponent:@"preferences.plist"]
+#else
+#define RESOURCES @"/Library/Application Support/AirPods"
 #define PREFERENCES @"/var/mobile/Library/Preferences/dev.alass.airpods.plist"
+#endif
 
 NSString *APText(NSString *key) {
     static NSBundle *bundle;
@@ -40,8 +46,8 @@ UIImage *APImage(NSString *name) {
     dispatch_once(&once, ^{ cache = [NSCache new]; });
     UIImage *image = [cache objectForKey:name];
     if (image) return image;
-    image =
-        [UIImage imageWithContentsOfFile:[NSString stringWithFormat:RESOURCES @"%@@2x.png", name]];
+    image = [UIImage
+        imageWithContentsOfFile:[NSString stringWithFormat:@"%@/%@@2x.png", RESOURCES, name]];
     if (!image) return nil;
     image = Unpack(image);
     [cache setObject:image forKey:name];
@@ -74,6 +80,8 @@ void APPreloadImages(int product) {
 // ---- preferences ----
 
 const char *const APPreferencesChanged = "dev.alass.airpods.prefs";
+const char *const APConnect = "dev.alass.airpods.connect";
+const char *const APDisconnect = "dev.alass.airpods.disconnect";
 static NSDictionary *preferences;
 
 BOOL APPreference(NSString *key, BOOL standard) {

@@ -59,7 +59,11 @@ static void DescribeLabel(UILabel *label, NSMutableDictionary *entry) {
     entry[@"text"] = label.text;
     entry[@"font"] = label.font.fontName;
     entry[@"size"] = @(label.font.pointSize);
-    entry[@"color"] = HexColor(label.highlighted ? label.highlightedTextColor : label.textColor);
+    UIColor *color = label.highlighted ? label.highlightedTextColor : label.textColor;
+#if TARGET_OS_MACCATALYST // the colors of macOS are different in light and dark areas
+    color = [color resolvedColorWithTraitCollection:label.traitCollection];
+#endif
+    entry[@"color"] = HexColor(color);
     CGSize room = label.bounds.size;
     BOOL oneLine = label.numberOfLines == 1;
     CGSize needed = [label sizeThatFits:CGSizeMake(oneLine ? 5000 : room.width, 5000)];

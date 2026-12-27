@@ -2,8 +2,12 @@
 
 const int APProductAirPodsPro2 = 0x2014;
 
+#if TARGET_OS_OSX // the unit tests: a file in the current folder
+static NSString *const PairedDevices = @"paired.plist";
+#else
 static NSString *const PairedDevices =
     @"/var/mobile/Library/Preferences/com.apple.MobileBluetooth.devices.plist";
+#endif
 static const int VendorApple = 76;
 
 typedef struct {

@@ -60,6 +60,7 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
                    name:APPodsDevicesDidChange
                  object:nil];
     [self observeScreen];
+    [self observeRequests];
     [_pods start];
     // BluetoothManager needs some seconds after SpringBoard starts.
     [self performSelector:@selector(devicesDidChange) withObject:nil afterDelay:4];
@@ -161,6 +162,15 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     _waitsForScreen = lockScreen.isLocked && lockScreen.isDimmed;
     NSLog(@"airpods: popup%@", _waitsForScreen ? @" waits for the screen" : @"");
     if (!_waitsForScreen) [APPopup showPods:_pods];
+}
+
+// The app and the page in Settings have a button for this.
+- (void)observeRequests {
+    int token;
+    notify_register_dispatch(APConnect, &token, dispatch_get_main_queue(),
+                             ^(int t) { [self connectAddress:[APModel lastUsedAddress:NULL]]; });
+    notify_register_dispatch(APDisconnect, &token, dispatch_get_main_queue(),
+                             ^(int t) { [[self connectedAirPods] disconnect]; });
 }
 
 - (void)observeScreen {

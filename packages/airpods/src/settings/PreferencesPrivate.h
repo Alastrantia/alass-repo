@@ -1,6 +1,15 @@
-// The parts of the Preferences and BluetoothManager frameworks that this tweak uses. They have no
-// public headers. A "specifier" describes one row of a page in Settings.
+// The parts of the Preferences framework that this tweak uses. It has no public headers. A
+// "specifier" describes one row of a page in Settings.
 #import <UIKit/UIKit.h>
+
+#ifdef AP_APP
+// The app shows the same pages, but it does not use the private framework: it has its own classes
+// with these methods (see APRows.m). Their names must not be the names of Apple's classes.
+#define PSSpecifier APSpecifier
+#define PSListController APListController
+#define PSListItemsController APListItemsController
+#define PSTableCell APTableCell
+#endif
 
 enum { // kinds of rows
     PSGroupCell = 0,
@@ -50,15 +59,4 @@ enum { // kinds of rows
 - (id)initWithStyle:(int)style
     reuseIdentifier:(NSString *)identifier
           specifier:(PSSpecifier *)specifier;
-@end
-
-@interface BluetoothDevice : NSObject
-- (NSString *)address;
-- (void)disconnect;
-@end
-
-@interface BluetoothManager : NSObject
-+ (BluetoothManager *)sharedInstance;
-- (NSArray *)pairedDevices;
-- (void)connectDevice:(BluetoothDevice *)device;
 @end

@@ -32,7 +32,7 @@ static const float VolumeDuringSpeech = .3; // a part of the volume that the use
 }
 
 - (SBMediaController *)player {
-    return [SB(SBMediaController) sharedInstance];
+    return (id)[SB(SBMediaController) sharedInstance];
 }
 
 - (void)channelDidClose {

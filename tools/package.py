@@ -1,4 +1,4 @@
-"""Build one package: compile, link, sign, and put the result in a .deb (and an .ipa for apps).
+"""Build one package: compile, link, sign, and put the result in a .deb (and an .ipa for an app without tweaks).
 
 Each folder in packages/ has a package.toml. That file is the only input that this tool needs.
 """
@@ -40,13 +40,18 @@ class Package:
         self.name, self.dev, self.private = name, dev, private
         self.source = ROOT / "packages" / name
         self.info = tomllib.loads((self.source / "package.toml").read_text())
+        package_id = self.info["id"]
         if dev and "app" in self.info:  # a separate app beside the normal one, with its own data
             self.info["id"] += ".dev"
             self.info["name"] += "Dev"
         self.work = OUT / name
         self.root = self.work / "root"  # the files as they are on the phone
         self.deb = OUT / f"{self.info['id']}_{self.info['version']}_iphoneos-arm.deb"
-        self.ipa = OUT / f"{self.info['name']}.ipa" if "app" in self.info else None
+        # An app can have a different id than its package. iOS keeps its own preferences below that id.
+        self.app_id = self.info.get("app", {}).get("id", package_id) + (".dev" if dev else "")
+        # An .ipa cannot contain tweaks, and without them such an app has no function.
+        has_ipa = "app" in self.info and "tweak" not in self.info
+        self.ipa = OUT / f"{self.info['name']}.ipa" if has_ipa else None
 
     def build(self):
         self.sdk = sdk.prepare()
@@ -92,7 +97,7 @@ class Package:
         self._sign(program, self.source / tool["entitlements"] if "entitlements" in tool else None)
 
     def _app(self, app):
-        """An app. The .deb puts it in /Applications, the .ipa is for AppSync."""
+        """An app. The .deb puts it in /Applications."""
         bundle = self.root / "Applications" / f"{self.info['name']}.app"
         program = bundle / self.info["name"]
         self._link(program, app)
@@ -103,15 +108,20 @@ class Package:
         with (self.source / app["info"]).open("rb") as file:
             info = plistlib.load(file)
         info["CFBundleShortVersionString"] = info["CFBundleVersion"] = self.info["version"]
-        info["CFBundleIdentifier"] = self.info["id"]
+        info["CFBundleIdentifier"] = self.app_id
         info["CFBundleExecutable"] = info["CFBundleName"] = info["CFBundleDisplayName"] = self.info["name"]
         (bundle / "Info.plist").write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
         (bundle / "PkgInfo").write_text("APPL????")
-        self._sign(program, self.source / app["entitlements"], self.info["id"])
+        self._sign(program, self.source / app["entitlements"], self.app_id)
+        if self.ipa:
+            self._archive(bundle, self.source / app["artwork"])
+
+    def _archive(self, bundle, artwork):
+        """The .ipa is for AppSync."""
         with zipfile.ZipFile(self.ipa, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in sorted(bundle.rglob("*")):
                 archive.write(path, Path("Payload", bundle.name) / path.relative_to(bundle))
-            archive.write(self.source / app["artwork"], "iTunesArtwork")
+            archive.write(artwork, "iTunesArtwork")
         print(f"built {self.ipa.relative_to(ROOT)} ({self.ipa.stat().st_size // 1024} KB)")
 
     def _icon_for_cydia(self):
@@ -137,7 +147,7 @@ class Package:
             fast = ["-O2" if flag == "-Os" else flag for flag in COMPILE]
             libraries = [mbedtls.build("ios", ["clang", *fast, "-isysroot", str(self.sdk)])]
         with ThreadPoolExecutor(4) as pool:
-            objects = list(pool.map(self._compile, sources))
+            objects = list(pool.map(lambda source: self._compile(source, part.get("defines", [])), sources))
         output.parent.mkdir(parents=True, exist_ok=True)
         frameworks = [word for name in part.get("frameworks", []) for word in ("-framework", name)]
         result = subprocess.run(
@@ -151,11 +161,11 @@ class Package:
         if "[Thumb]" in run("nm", "-m", output, capture_output=True, text=True).stdout:
             raise SystemExit(f"{output.name} contains Thumb code, see COMPILE in tools/package.py")
 
-    def _compile(self, source):
+    def _compile(self, source, defines):
         output = self.work / "objects" / source.relative_to(ROOT).with_suffix(".o")
         output.parent.mkdir(parents=True, exist_ok=True)
         flags = ["-fobjc-arc"] if source.suffix == ".m" else []
-        flags += ["-DALASS_DEV"] if self.dev else []
+        flags += [f"-D{name}" for name in defines] + (["-DALASS_DEV"] if self.dev else [])
         flags += [f"-I{folder}" for folder in self._header_folders()]
         flags += mbedtls.FLAGS if source.parent.name == "net" else []
         if subprocess.run(["clang", *COMPILE, "-isysroot", self.sdk, *flags, "-c", source, "-o", output]).returncode:
@@ -207,7 +217,7 @@ class Package:
         lines = ["#!/bin/sh"]
         if "app" in self.info:
             # Without this, an update shows the old icon.
-            lines.append(f"rm -f /var/mobile/Library/Caches/com.apple.IconsCache/{self.info['id']}_*")
+            lines.append(f"rm -f /var/mobile/Library/Caches/com.apple.IconsCache/{self.app_id}_*")
             lines.append("su mobile -c uicache >/dev/null 2>&1")
         # Substrate must finish in one program before the next one starts, or it loads no tweaks there.
         lines.append(" ; sleep 4\n".join(f"killall {name} 2>/dev/null" for name in self.info.get("restart", [])))

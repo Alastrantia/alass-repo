@@ -78,6 +78,7 @@ NSString *APModeName(APMode mode) {
         _secondValues[256]; // the number of the setting is the index; -1: not reported
     BOOL _wasRenamed;       // the information packet can contain the old name
     BOOL _willPostChange;
+    BOOL _isOldConnection; // see hubDidConnect
 
     // See "the noise mode" below.
     APMode _wantedMode, _sentMode, _reportedMode; // 0: none
@@ -100,6 +101,20 @@ NSString *APModeName(APMode mode) {
 
 - (void)start {
     [_hub start];
+}
+
+- (void)stop {
+    [_hub stop];
+}
+
+- (void)useLastUsed {
+    if (_isOpen) return;
+    NSString *name = nil;
+    NSString *address = [APModel lastUsedAddress:&name];
+    if (!address) return;
+    self.address = address;
+    self.product = [APModel productOfAddress:address];
+    self.name = name;
 }
 
 - (void)forget {
@@ -156,6 +171,17 @@ NSString *APModeName(APMode mode) {
     });
 }
 
+// The hub sends the values immediately after the connection, but only if the channel is open. After
+// `stop` and `start`, we can still have the values of a channel that is closed now.
+- (void)hubDidConnect {
+    if (!_isOpen) return;
+    _isOldConnection = YES;
+    dispatch_after(dispatch_time(0, .3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        if (_isOldConnection) [self hubDidDisappear];
+        _isOldConnection = NO;
+    });
+}
+
 - (void)hubDidDisappear {
     BOOL wasOpen = _isOpen;
     [self forget];
@@ -168,6 +194,7 @@ NSString *APModeName(APMode mode) {
     int length = (int)data.length;
     switch (type) {
     case HubOpened:
+        _isOldConnection = NO;
         _isOpen = YES;
         _budsOutOfCase = 0;
         if (length >= 6) [self useAddress:AddressFromBytes(bytes)];

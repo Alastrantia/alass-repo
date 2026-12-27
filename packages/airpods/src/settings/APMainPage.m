@@ -3,6 +3,7 @@
 #import "APPages.h"
 #import "APResources.h"
 #import "APStage.h"
+#include <notify.h>
 
 static NSString *const NameRow = @"name";
 static NSString *const ModeRow = @"mode";
@@ -35,19 +36,9 @@ static const CGFloat StageMargin = 14;
 
 - (NSArray *)makeRows {
     APPods *pods = [APPods shared];
-    if (!pods.isOpen) [self useLastPods];
+    [pods useLastUsed];
     self.title = [APModel modelWithProduct:pods.product].name ?: @"AirPods";
     return pods.isOpen ? [self makeConnectedRows] : [self makeDisconnectedRows];
-}
-
-- (void)useLastPods {
-    APPods *pods = [APPods shared];
-    NSString *name = nil;
-    NSString *address = [APModel lastUsedAddress:&name];
-    if (!address) return;
-    pods.address = address;
-    pods.product = [APModel productOfAddress:address];
-    pods.name = name;
 }
 
 - (NSArray *)makeDisconnectedRows {
@@ -129,8 +120,7 @@ static const CGFloat StageMargin = 14;
     APPods *pods = [APPods shared];
     [rows addObject:[self groupWithTitle:nil footer:nil]];
     if ([pods hasSetting:APSettingSleepPause]) {
-        [rows addObject:[self switchWithText:@"Pause for Sleep"
-                                     setting:APSettingSleepPause]];
+        [rows addObject:[self switchWithText:@"Pause for Sleep" setting:APSettingSleepPause]];
     }
     if ([pods hasSetting:APSettingCaseSounds]) {
         [rows addObject:[self switchWithText:@"Charging Case Sounds" setting:APSettingCaseSounds]];
@@ -202,22 +192,12 @@ static const CGFloat StageMargin = 14;
 
 // ---- connect and disconnect ----
 
-- (BluetoothDevice *)device {
-    NSString *address = [APModel lastUsedAddress:NULL];
-    Class manager = NSClassFromString(@"BluetoothManager");
-    for (BluetoothDevice *device in [[manager sharedInstance] pairedDevices]) {
-        if (address && ![device.address caseInsensitiveCompare:address]) return device;
-    }
-    return nil;
-}
-
 - (void)connect {
-    Class manager = NSClassFromString(@"BluetoothManager");
-    if (self.device) [[manager sharedInstance] connectDevice:self.device];
+    notify_post(APConnect); // SpringBoard does it
 }
 
 - (void)disconnect {
-    [self.device disconnect];
+    notify_post(APDisconnect);
 }
 
 @end

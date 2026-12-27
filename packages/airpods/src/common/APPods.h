@@ -65,10 +65,13 @@ extern NSString *const APPodsDevicesDidChange; // another device connected or di
 
 + (APPods *)shared;
 - (void)start; // connect to the hub
+- (void)stop;  // disconnect, and keep the values. After `start`, the hub sends all values again.
 
 // Bluetooth tells us these values before the channel is open.
 @property (nonatomic, copy) NSString *name, *address;
 @property (nonatomic) int product;
+
+- (void)useLastUsed; // if no AirPods are connected: the values of the ones that were connected last
 
 // The channel
 @property (nonatomic, readonly) BOOL isOpen;

@@ -41,6 +41,18 @@
     dispatch_source_set_event_handler(_reader, ^{ [weakSelf read]; });
     dispatch_source_set_cancel_handler(_reader, ^{ close(newSocket); });
     dispatch_resume(_reader);
+    [_delegate hubDidConnect];
+}
+
+- (void)stop {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self];
+    [self close];
+}
+
+- (void)close {
+    if (_reader) dispatch_source_cancel(_reader); // this closes the socket
+    _reader = nil;
+    _socket = -1;
 }
 
 - (void)read {
@@ -48,9 +60,7 @@
     ssize_t count = read(_socket, buffer, sizeof buffer);
     if (count < 0 && (errno == EAGAIN || errno == EINTR)) return;
     if (count <= 0) {
-        dispatch_source_cancel(_reader);
-        _reader = nil;
-        _socket = -1;
+        [self close];
         [_delegate hubDidDisappear];
         [self performSelector:@selector(start) withObject:nil afterDelay:2];
         return;

@@ -1,4 +1,4 @@
-"""Starts Tonearm and Parley on the Mac for the tests, one time for each screen size."""
+"""Starts the apps on the Mac for the tests, one time for each screen size."""
 import shutil
 
 import pytest
@@ -60,6 +60,31 @@ def parley(parley_program, phone):
     parley_program.stop()
     server.shutdown()
     assert not server.mistakes
+
+
+@pytest.fixture(scope="session")
+def airpods_program():
+    program = MacApp("airpods")
+    program.build()
+    return program
+
+
+@pytest.fixture(scope="module")
+def airpods(airpods_program, phone, tmp_path_factory):
+    """The app without AirPods. app.home is the folder with its preferences."""
+    home = tmp_path_factory.mktemp("airpods")
+    app = airpods_program.start(phone, home)
+    app.home = home
+    yield app
+    airpods_program.stop()
+
+
+@pytest.fixture
+def german_airpods(airpods_program, phone, tmp_path):
+    app = airpods_program.start(phone, tmp_path, language="de")
+    app.name, app.home = "airpods german", tmp_path
+    yield app
+    airpods_program.stop()
 
 
 @pytest.fixture

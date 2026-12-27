@@ -6,7 +6,7 @@ Gives iOS 6 the features of AirPods that came years later.
 
 <p align="center">
 <img src="pictures/popup.webp" width="240" alt="The popup when AirPods connect">
-<img src="pictures/settings.png" width="240" alt="The page in the Settings app">
+<img src="pictures/settings.png" width="240" alt="The settings of the AirPods">
 <img src="pictures/switcher.png" width="240" alt="The buttons in the app switcher">
 </p>
 
@@ -19,7 +19,7 @@ Gives iOS 6 the features of AirPods that came years later.
 - Shows the battery of the AirPods in the status bar, and tells you when it is low.
 - Stops the music when you take out an AirPod, and continues when you put it back.
 - Makes the music quieter while you speak, if your AirPods can detect this.
-- Adds a page to the Settings app with all settings that your AirPods have.
+- Adds an app with the batteries and all settings of your AirPods. The Settings app has the same page.
 
 ## Which models
 
@@ -44,11 +44,11 @@ Use the alass repo in Cydia. See [INSTALL.md](../../INSTALL.md). The tweak needs
 1. Open **Settings**, **Bluetooth** and connect the AirPods as usual. This is necessary only one time.
 2. The popup comes each time the AirPods connect. Touch a mode to change it.
 3. To change the mode later, press the home button two times. Then swipe to the right until you see the buttons.
-4. For all other settings, open **Settings** and touch the name of your AirPods.
+4. For all other settings, open the app **AirPods**.
 
 ## How it works
 
-AirPods use a special Bluetooth channel for their features, and iOS 6 has no function to open it. A small part of the tweak is in the Bluetooth program of iOS (`BTServer`) and opens this channel. The other parts are in the home screen and in the Settings app.
+AirPods use a special Bluetooth channel for their features, and iOS 6 has no function to open it. A small part of the tweak is in the Bluetooth program of iOS (`BTServer`) and opens this channel. The other parts are in the home screen, in the Settings app and in the app **AirPods**.
 
 The same part corrects the time stamps in the music. iOS 6 calculates them incorrectly, and AirPods become silent after a short gap in the music because of this.
 

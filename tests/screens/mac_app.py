@@ -60,7 +60,8 @@ class MacApp:
         self.newest_header = max(path.stat().st_mtime for path in headers)
         with ThreadPoolExecutor(4) as pool:
             objects = list(pool.map(self._compile, sorted(files)))
-        resources = [path for folder in self.app["resources"] for path in (source / folder).rglob("*")]
+        self.resources = self.app["resources"] + list(self.package.info.get("resources", {}))
+        resources = [path for folder in self.resources for path in (source / folder).rglob("*")]
         newest = max(path.stat().st_mtime for path in [*objects, *resources])
         if self.program.exists() and self.program.stat().st_mtime > newest:
             return
@@ -77,7 +78,8 @@ class MacApp:
         if output.exists() and output.stat().st_mtime > max(source.stat().st_mtime, self.newest_header):
             return output
         output.parent.mkdir(parents=True, exist_ok=True)
-        flags = ["-DALASS_DEV", f"-I{ROOT / 'shared'}", *(f"-I{f}" for f in self.package._header_folders())]
+        flags = [f"-D{name}" for name in ["ALASS_DEV", *self.app.get("defines", [])]]
+        flags += [f"-I{ROOT / 'shared'}", *(f"-I{f}" for f in self.package._header_folders())]
         flags += ["-fobjc-arc"] if source.suffix == ".m" else []
         flags += mbedtls.FLAGS if source.parent.name == "net" else []
         subprocess.run(["clang", *TARGET, "-O1", "-g", "-w", *flags, "-c", source, "-o", output], check=True)
@@ -86,7 +88,7 @@ class MacApp:
     def _copy_resources(self):
         resources = self.bundle / "Resources"
         shutil.rmtree(resources, ignore_errors=True)
-        for folder in self.app["resources"]:
+        for folder in self.resources:
             self.package._copy_resources(self.package.source / folder, resources)
         info = {"CFBundleExecutable": self.program.name, "CFBundlePackageType": "APPL",
                 "CFBundleIdentifier": f"{self.package.info['id']}.mac", "CFBundleShortVersionString": "1",
@@ -96,13 +98,13 @@ class MacApp:
 
     # ---- run ----
 
-    def start(self, phone, home, server=0):
+    def start(self, phone, home, server=0, language="en"):
         """Start the app in the size of a phone. `home` is the folder for its data. Returns a client."""
         port = free_port()
         environment = {**os.environ, "ALASS_HOME": str(home), "ALASS_SILENT": "1", "ALASS_TEST_PORT": str(port),
                        "ALASS_SCREEN_HEIGHT": str(SCREEN_HEIGHTS[phone]), "ALASS_SERVER": str(server)}
         self.log = (self.folder / f"log {phone}.txt").open("w")
-        self.process = subprocess.Popen([self.program, "-AppleLanguages", "(en)", "-AppleLocale", "en_US"],
+        self.process = subprocess.Popen([self.program, "-AppleLanguages", f"({language})", "-AppleLocale", language],
                                         env=environment, stdout=self.log, stderr=self.log)
         app = App(port)
         app.name = self.package.info["name"].removesuffix("Dev").lower()

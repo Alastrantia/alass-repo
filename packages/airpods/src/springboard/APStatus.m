@@ -89,7 +89,8 @@ static int WarningForLevel(int level) {
 - (void)modeDidChange {
     SpringBoard *springBoard = (id)[UIApplication sharedApplication];
     NSString *app = [[springBoard _accessibilityFrontMostApplication] displayIdentifier];
-    BOOL isVisibleElsewhere = [APPopup isVisible] || [app isEqual:@"com.apple.Preferences"];
+    NSArray *ownScreens = @[ @"com.apple.Preferences", @"dev.alass.airpods.app" ];
+    BOOL isVisibleElsewhere = [APPopup isVisible] || [ownScreens containsObject:app ?: @""];
     if (isVisibleElsewhere || !APPreference(@"hud", YES)) return;
     NSString *key = APModeKey([APPods shared].mode);
     SBHUDView *view = [[SB(SBHUDView) alloc] initWithHUDViewLevel:1];
