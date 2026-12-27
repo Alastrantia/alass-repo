@@ -5,6 +5,8 @@
 #import "APResources.h"
 #import "SpringBoardPrivate.h"
 
+// Right after they connect, iOS and the AirPods still set up music and calls. Wait for that.
+static const NSTimeInterval OpenDelay = 1;
 static const int MaximumOpenTries = 6;
 static const int MaximumReconnects = 3; // in one minute
 
@@ -92,7 +94,7 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     _wantsPopup = !self.didJustStart && !_resumesMusic;
     APPreloadImages(_pods.product);
     if (_pods.isOpen) return;
-    [self performSelector:@selector(openChannel) withObject:nil afterDelay:.2];
+    [self performSelector:@selector(openChannel) withObject:nil afterDelay:OpenDelay];
     // Show the popup without batteries if the channel does not open.
     [self performSelector:@selector(showPopup) withObject:nil afterDelay:7];
 }

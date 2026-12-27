@@ -190,7 +190,12 @@ static void Run(NSString *line) {
     } else if ([command isEqual:@"close"]) {
         [pods closeChannel];
     } else if ([command isEqual:@"set"]) {
-        [pods setSetting:[words[1] intValue] to:[words[2] intValue]];
+        int setting = [words[1] intValue], value = [words[2] intValue];
+        if (words.count > 3) {
+            [pods setSetting:setting to:value second:[words[3] intValue]];
+        } else {
+            [pods setSetting:setting to:value];
+        }
     } else if ([command isEqual:@"rename"]) {
         [pods rename:[line substringFromIndex:7]];
     } else if ([command isEqual:@"bluetooth"]) { // "on" or "off": the headphones connect

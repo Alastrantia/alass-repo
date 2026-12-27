@@ -7,6 +7,7 @@ import ctypes
 import json
 import os
 import queue
+import re
 import socket
 import subprocess
 import threading
@@ -27,7 +28,32 @@ OFF, CANCELLATION, TRANSPARENCY, ADAPTIVE = 1, 2, 3, 4
 OWNER, MODE, CONVERSATION, ALLOW_OFF = 0x06, 0x0D, 0x28, 0x34
 PHONE, THIS_PHONE, OTHER_DEVICE = "AABBCC000001", 1, 2  # the address in airpods_state.m, and the sources
 NO_ROOM, POWER_OFF = 720, 721  # reasons why the AirPods close the channel
+
+# What LibrePods sends (github.com/kavishdevar/librepods, commit 89356c0: AACPManager.kt and
+# docs/control_commands.md). Our packets must be the same. The AirPods become silent if a byte is missing.
 HELLO = bytes.fromhex("00000400010002000000000000000000")
+FEATURES = bytes.fromhex("040004004d00d700000000000000")
+SEND_ALL_VALUES = bytes.fromhex("040004000f00ffffffff")
+SETTINGS = {  # name in APPods.h: {values: packet}
+    "Microphone": {(0,): "0400040009000100000000", (1,): "0400040009000101000000", (2,): "0400040009000102000000"},
+    "Owner": {(1,): "0400040009000601000000", (0,): "0400040009000600000000"},
+    "Mode": {(1,): "0400040009000d01000000", (2,): "0400040009000d02000000", (3,): "0400040009000d03000000",
+             (4,): "0400040009000d04000000"},
+    "HoldAction": {(1, 5): "0400040009001601050000", (5, 1): "0400040009001605010000"},
+    "PressSpeed": {(0,): "0400040009001700000000", (2,): "0400040009001702000000"},
+    "HoldTime": {(0,): "0400040009001800000000", (2,): "0400040009001802000000"},
+    "ModeCycle": {(6,): "0400040009001a06000000", (15,): "0400040009001a0f000000"},
+    "OneBudCancellation": {(1,): "0400040009001b01000000", (2,): "0400040009001b02000000"},
+    "ToneVolume": {(70,): "0400040009001f46500000", (100,): "0400040009001f64500000"},
+    "VolumeSwipe": {(1,): "0400040009002501000000", (2,): "0400040009002502000000"},
+    "PersonalVolume": {(1,): "0400040009002601000000", (2,): "0400040009002602000000"},
+    "Conversation": {(1,): "0400040009002801000000", (2,): "0400040009002802000000"},
+    "AdaptiveLevel": {(0,): "0400040009002e00000000", (100,): "0400040009002e64000000"},
+    "CaseSounds": {(1,): "0400040009003101000000", (2,): "0400040009003102000000"},
+    "AllowOff": {(1,): "0400040009003401000000", (2,): "0400040009003402000000"},
+    "SleepPause": {(1,): "0400040009003501000000", (2,): "0400040009003502000000"},
+}
+RENAMES = {"Pods": "040004001a00010400506f6473", "Zoë": "040004001a000104005a6fc3ab"}
 
 
 def setting(number, value, second=0):
@@ -192,11 +218,39 @@ def test_connect_and_hello(stack, pods):
     stack.finish_sending(before, 3)
     hello, features, request = stack.sent()[before:]
     assert hello == HELLO
-    assert features[:6] == bytes.fromhex("040004004d00")
-    assert request == bytes.fromhex("040004000f00ffffffff")
+    assert features == FEATURES
+    assert request == SEND_ALL_VALUES
     stack.library.FakeClosed(721)
     pods.wait_for(lambda: "APPodsDidClose" in pods.events)
     assert pods.state["closeReason"] == 721
+
+
+def setting_numbers():
+    """The settings in APPods.h: name and number."""
+    header = (ROOT / COMMON / "APPods.h").read_text()
+    return {name: int(number, 16) for name, number in re.findall(r"APSetting(\w+) = (0x\w+)", header)}
+
+
+def test_each_setting_has_the_packet_of_librepods():
+    assert set(SETTINGS) == set(setting_numbers())  # for a new setting, add what LibrePods sends
+
+
+@pytest.mark.parametrize("name", SETTINGS)
+def test_settings_are_the_same_as_in_librepods(stack, connected, name):
+    for values, packet in SETTINGS[name].items():
+        before = len(stack.sent())
+        connected.do(" ".join(map(str, ["set", setting_numbers()[name], *values])))
+        stack.finish_sending(before, 1)
+        assert stack.sent()[before].hex() == packet
+        stack.receive(bytes.fromhex(packet))  # the AirPods confirm it
+
+
+@pytest.mark.parametrize("name", RENAMES)
+def test_a_new_name_is_the_same_as_in_librepods(stack, connected, name):
+    before = len(stack.sent())
+    connected.do(f"rename {name}")
+    stack.finish_sending(before, 1)
+    assert stack.sent()[before].hex() == RENAMES[name]
 
 
 def test_the_stack_gets_one_packet_at_a_time(stack, connected):

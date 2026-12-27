@@ -29,9 +29,13 @@ typedef enum {
     OperationSpeech = 0x4B,
 } Operation;
 
+// These packets must be the same as in LibrePods, byte for byte. tests/unit/test_airpods.py
+// compares them. If a byte is missing, the AirPods do not answer.
 static const uint8_t Hello[] = {0, 0, 4, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-static const uint8_t Features[] = {4, 0, 4, 0, 0x4D, 0, 0xD7, 0, 0, 0, 0, 0, 0};
+static const uint8_t Features[] = {4, 0, 4, 0, 0x4D, 0, 0xD7, 0, 0, 0, 0, 0, 0, 0};
 static const uint8_t SendAllValues[] = {4, 0, 4, 0, 0x0F, 0, 0xFF, 0xFF, 0xFF, 0xFF};
+
+static const int ToneSecondValue = 0x50; // the AirPods report the same number
 
 static NSString *AddressFromBytes(const uint8_t *b) {
     return [NSString
@@ -385,7 +389,8 @@ NSString *APModeName(APMode mode) {
     if (setting == APSettingMode) {
         [self changeModeTo:value];
     } else {
-        [self setSetting:setting to:value second:0];
+        BOOL isTone = setting == APSettingToneVolume;
+        [self setSetting:setting to:value second:isTone ? ToneSecondValue : 0];
     }
 }
 
