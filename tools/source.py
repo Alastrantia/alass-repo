@@ -31,7 +31,7 @@ Version: 1.0
 Codename: ios
 Architectures: iphoneos-arm
 Components: main
-Description: Modern features for iOS 6
+Description: Apps and tweaks for iOS 6
 """
 
 
@@ -126,7 +126,7 @@ def write_home_page():
     steps = ["Open Cydia on your iPhone.", "Touch <b>Sources</b>, <b>Edit</b>, <b>Add</b>.", f"Type <code>{SITE}/</code>",
              "Open the new source and install a package."]
     body = ('<header><img src="icon.png" width="76" height="76" alt=""><div><h1>alass repo</h1>'
-            f"<p>Modern features for iOS 6</p></div></header>\n<ul>{rows}</ul>\n")
+            f"<p>Apps and tweaks for iOS 6</p></div></header>\n<ul>{rows}</ul>\n")
     body += "<h2>Install</h2>\n<ol>" + "".join(f"<li>{step}</li>" for step in steps) + "</ol>\n"
     body += ('<p class="note">You must have a jailbroken iPhone 4, iPhone 4S or iPhone 5 with iOS 6. If Cydia shows an error about '
              'a certificate, open <a href="http://tlsroot.litten.ca">tlsroot.litten.ca</a> in Safari on the phone first.</p>\n')
