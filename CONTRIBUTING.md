@@ -42,10 +42,10 @@ See [tests/README.md](tests/README.md).
 ## Pictures
 
 - `brand/record.py` records the screen of a phone with the test apps. `brand/pictures.py` puts the pictures into the drawn phone.
-- `brand/readme.py` makes the lock screen and the loose icons of the main README.
-- `brand/icons.py` draws the icons. Three pictures in `brand/renders/` come from Blender: see `brand/scenes.py`.
+- `brand/readme.py` makes the wallpaper pictures with the icons for all README files.
+- `brand/icons.py` draws the icons. The two pictures in `brand/renders/` come from Blender: see `brand/scenes.py`.
 
-To add a package, also add it to `TILES` in `brand/readme.py` and to `ORDER` in `tools/source.py`.
+To add a package, also add it to `ICONS` in `brand/readme.py` and to the first picture in `README.md`, and to `ORDER` in `tools/source.py`.
 
 ## Rules for code
 

@@ -1,4 +1,4 @@
-"""3D scenes for the icons and the banner. Blender renders them, without a window:
+"""3D scenes: the icon of the repo and the wallpaper. Blender renders them, without a window:
 
     blender -b -P scenes.py -- NAME FILE.png [SAMPLES]
 """
@@ -7,64 +7,12 @@ import sys
 import bpy
 import numpy as np
 
-CREAM, TERRACOTTA = "#f3e8d2", "#c4502e"
-
 
 # ---- shapes: each function returns the distance to an outline, negative on the inside ----
-
-def smooth_noise(x, y, scale, seed, count=24):
-    """Soft waves between about -1 and 1."""
-    rng = np.random.default_rng(seed)
-    total = np.zeros_like(x)
-    for _ in range(count):
-        angle, phase, size = rng.uniform(0, 2 * np.pi, 2).tolist() + [rng.uniform(.6, 1.6)]
-        total += np.sin((x * np.cos(angle) + y * np.sin(angle)) * scale * size + phase)
-    return total / np.sqrt(count) * .9
-
 
 def rounded_box(x, y, width, height, radius):
     dx, dy = np.abs(x) - width / 2 + radius, np.abs(y) - height / 2 + radius
     return np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0) - radius
-
-
-def polygon(x, y, points):
-    points = np.asarray(points, float)
-    distance, inside = np.full(x.shape, np.inf), np.zeros(x.shape, bool)
-    for (ax, ay), (bx, by) in zip(points, np.roll(points, -1, 0)):
-        ex, ey = bx - ax, by - ay
-        t = np.clip(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey), 0, 1)
-        distance = np.minimum(distance, np.hypot(x - ax - t * ex, y - ay - t * ey))
-        crosses = ((ay > y) != (by > y)) & (x < (bx - ax) * (y - ay) / (by - ay + 1e-12) + ax)
-        inside ^= crosses
-    return np.where(inside, -distance, distance)
-
-
-def soft_min(a, b, k):
-    h = np.clip(.5 + .5 * (b - a) / k, 0, 1)
-    return b + (a - b) * h - k * h * (1 - h)
-
-
-def bubble(x, y, size=1.):
-    """A speech bubble with a curved tail at the lower left. Its body is 2 wide and 1.44 high."""
-    x, y = x / size, y / size - .12
-    body = rounded_box(x, y, 2, 1.44, .68)
-    t = np.linspace(0, 1, 16)[:, None]
-    start, middle, tip, back, end = map(np.array, ((-.72, -.35), (-.68, -.8), (-.98, -1.02), (-.42, -1.0), (-.1, -.6)))
-    left = (1 - t) ** 2 * start + 2 * t * (1 - t) * middle + t ** 2 * tip
-    right = (1 - t) ** 2 * tip + 2 * t * (1 - t) * back + t ** 2 * end
-    return soft_min(body, polygon(x, y, [*left, *right[1:]]), .06) * size
-
-
-def dome(distance, width):
-    """A round edge: 0 at the outline, 1 at `width` inside it."""
-    t = np.clip(-distance / width, 0, 1)
-    return np.sqrt(1 - (1 - t) ** 2)
-
-
-def step(distance, width):
-    """A soft step from 0 on the outside to 1 on the inside."""
-    t = np.clip(.5 - distance / width, 0, 1)
-    return t * t * (3 - 2 * t)
 
 
 # ---- Blender ----
@@ -82,21 +30,6 @@ def material(name, color, **inputs):
     for key, value in inputs.items():
         shader.inputs[key.replace("_", " ")].default_value = value
     return made
-
-
-def add_bump(made, scale, strength, detail=6, stretch=(1, 1, 1)):
-    """A fine rough surface, as of paper."""
-    nodes, links = made.node_tree.nodes, made.node_tree.links
-    shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
-    place, noise, bump = (nodes.new(f"ShaderNode{kind}") for kind in ("TexCoord", "TexNoise", "Bump"))
-    mapping = nodes.new("ShaderNodeMapping")
-    mapping.inputs["Scale"].default_value = stretch
-    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = scale, detail
-    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = strength, .01
-    links.new(place.outputs["Object"], mapping.inputs["Vector"])
-    links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
-    links.new(noise.outputs["Fac"], bump.inputs["Height"])
-    links.new(bump.outputs["Normal"], shader.inputs["Normal"])
 
 
 def surface(name, x, y, height, made, keep=None):
@@ -171,47 +104,7 @@ def prepare(width, height, world, pixels, samples):
     scene.camera = camera
 
 
-def paper_sheet(color=CREAM):
-    sheet = material("paper", color, Roughness=.85, Specular_IOR_Level=.2)
-    add_bump(sheet, 38, .35)
-    x, y = table(3, 3, 60)
-    surface("paper", x, y, np.zeros_like(x), sheet)
-
-
-def wax(name="wax"):
-    return material(name, TERRACOTTA, Roughness=.3, Subsurface_Weight=.12, Subsurface_Scale=.06, Coat_Weight=.35,
-                    Coat_Roughness=.12)
-
-
-def letter():
-    """The icon of Parley: a letter with a seal of wax. The stamp had a speech bubble."""
-    prepare(2, 2, "#8d8a86", 1024, SAMPLES)
-    paper_sheet()
-    flap = material("flap", "#f8efdc", Roughness=.85, Specular_IOR_Level=.2)
-    add_bump(flap, 38, .35)
-    x, y = table(3, 3, 900)
-    distance = polygon(x, y, [(-1.7, 1.6), (1.7, 1.6), (.1, -.12), (0, -.17), (-.1, -.12)])
-    surface("flap", x, y, .03 + .035 * np.clip(1.2 - y, 0, 1.4), flap, distance < 0)
-
-    x, y = table(1.96, 1.96, 1100)
-    radius, angle = np.hypot(x, y), np.arctan2(y, x)
-    wave = .030 * np.sin(2 * angle + .9) + .026 * np.sin(3 * angle + 3.6) + .018 * np.sin(5 * angle + 2.1) + \
-        .016 * np.sin(7 * angle + 5.2) * (.5 + .5 * np.sin(angle + 1)) + .008 * np.sin(11 * angle + 1)
-    outline = radius - (.83 + wave)
-    edge = radius - .635 - .006 * np.sin(4 * angle + 1)  # where the stamp was
-    height = .17 * dome(outline, .15) * (1 + .10 * smooth_noise(x, y, 5, 3))
-    height = height * (1 - step(edge, .05)) + (.055 + .004 * smooth_noise(x, y, 9, 5)) * step(edge, .05)
-    sign = bubble(x - .01, y, .43)
-    height += .085 * dome(sign, .07) * (sign < 0)
-    for dot in (-.205, .01, .225):
-        height -= .075 * step(np.hypot(x - dot, y - .052) - .068, .035)
-    surface("seal", x, y, height + .07, wax(), outline < 0)
-    light((-2.2, 3.2, 3.4), 1.6, 190, "#fff6ea")
-    light((2.6, 1.2, 2.2), .5, 22, size_y=2.5)
-    light((0, -3, 2.5), 2.5, 22, "#ffe3cf")
-
-
-def rain(width=9.2, height=3.6, pixels=1840):
+def rain(width=9.2, height=7.2, pixels=1840):
     """Drops of water on a blue-gray sheet."""
     prepare(width, height, "#aebccb", pixels, SAMPLES)
     sheet = material("sheet", "#5d7389", Roughness=.4, Metallic=.35)
@@ -230,14 +123,14 @@ def rain(width=9.2, height=3.6, pixels=1840):
 
     # Large drops first. Each new drop needs a free place, so that no drops touch.
     rng = np.random.default_rng(8)
-    drops = []
+    drops = np.empty((0, 3))
     for radius, count in ((.20, 14), (.14, 30), (.095, 80), (.06, 220), (.035, 700), (.018, 1800)):
-        for _ in range(count):
+        for _ in range(round(count * height / 3.6)):
             for _ in range(30):
                 r = radius * rng.uniform(.8, 1.25)
                 px, py = rng.uniform(-width / 2, width / 2), rng.uniform(-height / 2, height / 2)
-                if all((px - a) ** 2 + (py - b) ** 2 > (1.12 * (r + c)) ** 2 for a, b, c in drops):
-                    drops.append((px, py, r))
+                if (np.hypot(drops[:, 0] - px, drops[:, 1] - py) > 1.12 * (r + drops[:, 2])).all():
+                    drops = np.vstack([drops, (px, py, r)])
                     break
     x, y = table(width, height, 2760)
     level = np.full(x.shape, -1.)
@@ -266,9 +159,9 @@ def rain(width=9.2, height=3.6, pixels=1840):
     links.new(clear.outputs[0], mix.inputs[2])
     links.new(mix.outputs[0], out.inputs["Surface"])
     surface("water", x, y, level, water, level > 0)
-    light((-3, 5, 4), 2.2, 420, "#ffffff")
-    light((2, 5, 2.6), 5, 160, size_y=.5)
-    light((3, -5, 3), 4, 60, "#cfe2ff")
+    light((-3, 7, 6), 3, 900, "#ffffff")
+    light((2, 7, 4), 6, 420, size_y=.7)
+    light((3, -7, 5), 5, 150, "#cfe2ff")
 
 
 def home():
@@ -288,7 +181,7 @@ def home():
     light((0, -3.4, 2.4), 3, 26, "#cfdcf0", size_y=.7)
 
 
-SCENES = {"parley": letter, "repo": home, "rain": rain}
+SCENES = {"repo": home, "rain": rain}
 
 if __name__ == "__main__":
     name, path, *rest = sys.argv[sys.argv.index("--") + 1:]

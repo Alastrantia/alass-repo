@@ -1,4 +1,4 @@
-<img src="icon.png" width="96" alt="">
+<img src="pictures/header.webp" width="100%" alt="">
 
 # AirPlayFix
 
