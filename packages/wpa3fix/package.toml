@@ -1,0 +1,14 @@
+id = "dev.alass.wpa3fix"
+name = "WPA3Fix"
+version = "1.2"
+section = "Tweaks"
+summary = "Connects iOS 6 to Wi-Fi networks that offer WPA2 and WPA3 together."
+depends = ["mobilesubstrate", "firmware (>= 6.0)", "firmware (<< 7.0)"]
+restart = ["wifid"]
+
+[[tweak]]
+name = "WPA3Fix"
+sources = ["src/*.c"]
+shared = ["Section.c"]
+executables = ["wifid"]
+frameworks = ["CoreFoundation"]
