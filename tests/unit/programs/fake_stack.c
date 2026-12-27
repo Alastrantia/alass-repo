@@ -30,6 +30,10 @@ bool StackFind(void) {
     return true;
 }
 
+bool StackChangeMedia(void (*change)(MediaPacket *packet)) {
+    return true;
+}
+
 void StackLock(void) {
     pthread_mutex_lock(&lock);
     lockDepth++;

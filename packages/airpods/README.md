@@ -50,4 +50,6 @@ Use the alass repo in Cydia. See [INSTALL.md](../../INSTALL.md). The tweak needs
 
 AirPods use a special Bluetooth channel for their features, and iOS 6 has no function to open it. A small part of the tweak is in the Bluetooth program of iOS (`BTServer`) and opens this channel. The other parts are in the home screen and in the Settings app.
 
+The same part corrects the time stamps in the music. iOS 6 calculates them incorrectly, and AirPods become silent after a short gap in the music because of this.
+
 The tweak uses functions of `BTServer` that have no name, only an address. It makes sure that the correct function is there before it uses an address. If your version of iOS is different, the tweak stays off.

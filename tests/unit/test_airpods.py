@@ -166,7 +166,8 @@ def pods_program():
 @pytest.fixture(scope="module")
 def hub(tmp_path_factory):
     """Load the hub into this process. It starts its server immediately, in the current folder."""
-    path = compile_for_mac("hub", [f"{HUB}/channel.c", f"{HUB}/server.c", "tests/unit/programs/fake_stack.c"],
+    path = compile_for_mac("hub", [f"{HUB}/channel.c", f"{HUB}/server.c", f"{HUB}/media_time.c",
+                                   "tests/unit/programs/fake_stack.c"],
                            SOCKET_FLAG, "-shared", headers=[HUB])
     folder, old_folder = tmp_path_factory.mktemp("hub"), os.getcwd()
     os.chdir(folder)
@@ -611,3 +612,41 @@ def test_the_music_is_quiet_while_the_user_speaks(stack, phone):
     phone.wait_quietly(1.2)
     phone.do("later 0")
     assert phone.state["volume"] == pytest.approx(.5, abs=.01)
+
+
+# ---- the time stamps of the music ----
+
+class MediaClock(ctypes.Structure):
+    _fields_ = [("is_running", ctypes.c_bool), ("start_time", ctypes.c_double), ("samples", ctypes.c_uint64)]
+
+
+PACKET = 1024 / 44100  # seconds
+
+
+def media_times(stack, intervals, start=5000.):
+    """The media time of each packet, for packets that leave after these intervals (in seconds)."""
+    clock, now, next_time = MediaClock(), start, stack.library.MediaClockNext
+    next_time.argtypes, next_time.restype = [ctypes.POINTER(MediaClock), ctypes.c_double], ctypes.c_uint32
+    times = [next_time(clock, now)]
+    for interval in intervals:
+        now += interval
+        times.append(next_time(clock, now))
+    return times
+
+
+def test_media_time_counts_samples(stack):
+    late_and_early = [PACKET + .002, PACKET - .002] * 500
+    assert media_times(stack, late_and_early) == [1024 * number for number in range(1001)]
+
+
+@pytest.mark.parametrize("gap", [.141, .951, 2.136, 60])
+def test_media_time_is_correct_after_a_gap(stack, gap):
+    """This happened on 2026-12-27: 0.141 s without music at the start of a song, then the AirPods were silent."""
+    times = media_times(stack, [PACKET] * 100 + [gap] + [PACKET] * 100)
+    assert times[101] / 44100 == pytest.approx(100 * PACKET + gap, abs=.001)
+    assert [after - before for before, after in zip(times[101:], times[102:])] == [1024] * 100
+
+
+def test_media_time_starts_again_after_32_bits(stack):
+    times = media_times(stack, [2 ** 32 / 44100 + 1, PACKET])
+    assert times[1] == pytest.approx(44100, abs=50) and times[2] == times[1] + 1024

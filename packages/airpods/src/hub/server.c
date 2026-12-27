@@ -3,6 +3,7 @@
 #include "channel.h"
 #include "hub_protocol.h"
 #include "log.h"
+#include "media_time.h"
 #include "stack.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -152,6 +153,7 @@ __attribute__((constructor)) static void Start(void) {
     }
     for (int i = 0; i < MAX_CLIENTS; i++)
         clients[i].socket = -1;
+    if (!MediaTimeStart()) Log("Substrate is missing, the music can stop after a gap");
     ChannelStart((ChannelListener){.broadcast = Broadcast, .tell = Tell});
 
     pthread_t thread;

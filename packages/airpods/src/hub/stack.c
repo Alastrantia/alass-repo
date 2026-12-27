@@ -1,9 +1,21 @@
 #include "stack.h"
+#include <dlfcn.h>
 #include <mach-o/dyld.h>
 #include <stddef.h>
 #include <string.h>
 
-enum { Lock, Unlock, Connect, Disconnect, Send, BufferNew, BufferAdd, BufferFree, FunctionCount };
+enum {
+    Lock,
+    Unlock,
+    Connect,
+    Disconnect,
+    Send,
+    SendMedia,
+    BufferNew,
+    BufferAdd,
+    BufferFree,
+    FunctionCount
+};
 
 // BTServer exports no symbols, so the hub must know the address of each function. The first eight
 // bytes make sure that the address is correct. If one of them is different, the hub does nothing.
@@ -20,6 +32,7 @@ static const Function builds[][FunctionCount] = {
         [Connect] = {0xfb4f8, {0xf0, 0xb5, 0x03, 0xaf, 0x2d, 0xe9, 0x00, 0x0d}},
         [Disconnect] = {0xfbb54, {0x90, 0xb5, 0x01, 0xaf, 0x81, 0xb0, 0x69, 0x46}},
         [Send] = {0xfa450, {0xf0, 0xb5, 0x03, 0xaf, 0x2d, 0xe9, 0x00, 0x0d}},
+        [SendMedia] = {0xf50d0, {0xf0, 0xb5, 0x03, 0xaf, 0x2d, 0xe9, 0x00, 0x0d}},
         [BufferNew] = {0xcd874, {0x90, 0xb5, 0x04, 0x46, 0x01, 0xaf, 0x04, 0xeb}},
         [BufferAdd] = {0xcdc44, {0xb0, 0xb5, 0x05, 0x46, 0x14, 0x46, 0x65, 0x20}},
         [BufferFree] = {0xcda5c, {0x90, 0xb5, 0x01, 0xaf, 0x04, 0x46, 0xff, 0xf7}},
@@ -31,6 +44,7 @@ static const Function builds[][FunctionCount] = {
         [Connect] = {0xfb514, {0xf0, 0xb5, 0x03, 0xaf, 0x2d, 0xe9, 0x00, 0x0d}},
         [Disconnect] = {0xfbb6c, {0x90, 0xb5, 0x01, 0xaf, 0x81, 0xb0, 0x69, 0x46}},
         [Send] = {0xfa460, {0xf0, 0xb5, 0x03, 0xaf, 0x2d, 0xe9, 0x00, 0x0d}},
+        [SendMedia] = {0xf50d0, {0xf0, 0xb5, 0x03, 0xaf, 0x2d, 0xe9, 0x00, 0x0d}},
         [BufferNew] = {0xcdaec, {0x90, 0xb5, 0x04, 0x46, 0x0c, 0x21, 0x04, 0xeb}},
         [BufferAdd] = {0xcdeb4, {0xb0, 0xb5, 0x05, 0x46, 0x14, 0x46, 0x65, 0x20}},
         [BufferFree] = {0xcdcd0, {0x90, 0xb5, 0x01, 0xaf, 0x04, 0x46, 0xff, 0xf7}},
@@ -97,4 +111,25 @@ int StackSend(ChannelID channel, const uint8_t *data, int length, WrittenCallbac
 
 void StackFreeBuffer(void *buffer) {
     CALL(BufferFree, void, void *)(buffer);
+}
+
+// ---- packets of music ----
+
+static void (*changeMedia)(MediaPacket *packet);
+static int (*originalSendMedia)(int stream, MediaPacket *packet);
+
+static int ChangeAndSendMedia(int stream, MediaPacket *packet) {
+    changeMedia(packet);
+    return originalSendMedia(stream, packet);
+}
+
+bool StackChangeMedia(void (*change)(MediaPacket *packet)) {
+    void *substrate =
+        dlopen("/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate", RTLD_NOW);
+    void (*hook)(void *, void *, void **) = substrate ? dlsym(substrate, "MSHookFunction") : NULL;
+    if (!hook) return false;
+    changeMedia = change;
+    hook((void *)(build[SendMedia].address + slide + 1), ChangeAndSendMedia,
+         (void **)&originalSendMedia);
+    return originalSendMedia != NULL;
 }

@@ -21,8 +21,10 @@ def hub_addresses():
     """The tables of stack.c: for each known BTServer a dictionary {function: (address, first bytes)}."""
     text = (AIRPODS / "hub/stack.c").read_text()
     entries = re.findall(r"\[(\w+)\] = \{(0x\w+), \{([^}]+)\}\}", text)
-    assert len(entries) % 8 == 0 and entries
-    tables = [entries[start:start + 8] for start in range(0, len(entries), 8)]
+    names = [name for name, _, _ in entries]
+    size = names.index("Lock", 1)  # each table starts with this function
+    tables = [entries[start:start + size] for start in range(0, len(entries), size)]
+    assert all({name for name, _, _ in table} == set(names) for table in tables)
     return [{name: (int(address, 16), bytes(int(byte, 16) for byte in first_bytes.split(",")))
              for name, address, first_bytes in table} for table in tables]
 
