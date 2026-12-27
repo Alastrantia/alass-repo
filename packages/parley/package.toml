@@ -1,0 +1,17 @@
+id = "dev.alass.parley"
+name = "Parley"
+version = "1.0"
+section = "Social"
+summary = "An app for the Claude API on iOS 6. It needs your own API key."
+depends = ["firmware (>= 6.0)", "firmware (<< 7.0)"]
+
+[app]
+sources = ["src/**/*.m"]
+dev_sources = ["dev/Commands.m"]
+shared = ["ui/*.m"]
+info = "res/Info.plist"
+entitlements = "res/entitlements.plist"
+artwork = "res/iTunesArtwork"
+resources = ["res", "../../shared/net/roots"]
+frameworks = ["UIKit", "Foundation", "CoreGraphics", "CoreText", "QuartzCore", "Security", "CoreFoundation"]
+tls = true

@@ -1,0 +1,124 @@
+/* The English text is the key. */
+
+/* ---- chats ---- */
+"Chats" = "Chats";
+"New Chat" = "Neuer Chat";
+"Search" = "Suchen";
+"Yesterday" = "Gestern";
+"Claude is writing…" = "Claude schreibt…";
+"No chat contains this text." = "Kein Chat enthält diesen Text.";
+"There are no chats yet." = "Es gibt noch keine Chats.";
+"Rename" = "Umbenennen";
+"Title" = "Titel";
+"Delete" = "Löschen";
+"Cancel" = "Abbrechen";
+"OK" = "OK";
+"Back" = "Zurück";
+
+/* ---- a chat ---- */
+"What do you want to talk about?" = "Worüber möchtest du sprechen?";
+"Message" = "Nachricht";
+"Send" = "Senden";
+"Stop" = "Stopp";
+"Photo" = "Foto";
+"Remove Photo" = "Foto entfernen";
+"Take Photo" = "Foto aufnehmen";
+"Choose Photo" = "Foto auswählen";
+"Copy" = "Kopieren";
+"Copied" = "Kopiert";
+"Select Text" = "Text auswählen";
+"Share" = "Teilen";
+"Edit and Send Again" = "Ändern und neu senden";
+"Try Again" = "Nochmal versuchen";
+"Text" = "Text";
+"Claude: %@" = "Claude: %@";
+
+/* ---- what Claude does ---- */
+"Waiting for Claude…" = "Warten auf Claude…";
+"Writing…" = "Schreibt…";
+"Thinking…" = "Denkt nach…";
+"Thinking… %@" = "Denkt nach… %@";
+"Thought for %@" = "%@ nachgedacht";
+"Searching…" = "Sucht…";
+"Searching for “%@”…" = "Sucht nach „%@“…";
+"Searched the web" = "Im Web gesucht";
+"Searched the web %d times" = "%d-mal im Web gesucht";
+"1 source" = "1 Quelle";
+"%d sources" = "%d Quellen";
+"%d s" = "%d s";
+"%d min %d s" = "%d min %d s";
+
+/* ---- model ---- */
+"Model" = "Modell";
+"Model: %@" = "Modell: %@";
+"Thinking" = "Denkzeit";
+"Done" = "Fertig";
+"Short" = "Kurz";
+"Medium" = "Mittel";
+"Long" = "Lang";
+"Very long" = "Sehr lang";
+"Maximum" = "Maximal";
+"%@ in, %@ out for one million tokens" = "%@ Eingabe, %@ Ausgabe pro Million Tokens";
+"This chat: %@" = "Dieser Chat: %@";
+"less than $0.01" = "unter $0.01";
+
+/* ---- settings ---- */
+"Settings" = "Einstellungen";
+"Search the Web" = "Im Web suchen";
+"Instructions" = "Anweisungen";
+"None" = "Keine";
+"Text Size" = "Text";
+"Small" = "Klein";
+"Normal" = "Normal";
+"Large" = "Groß";
+"API Key" = "API-Schlüssel";
+"This Month" = "Dieser Monat";
+"Last Month" = "Letzter Monat";
+"Version" = "Version";
+"The model and the search are for new chats. You can change the model of a chat at the top of its screen." = "Modell und Suche gelten für neue Chats. Das Modell eines Chats änderst du oben im Chat.";
+"The app calculates the cost from the prices of the API. The Console shows the exact cost." = "Die App berechnet die Kosten aus den Preisen der API. Die genauen Kosten stehen in der Console.";
+"What must Claude know in each new chat? For example: your name, or how long the answers must be." = "Was soll Claude in jedem neuen Chat wissen? Zum Beispiel: dein Name, oder wie lang die Antworten sein sollen.";
+
+/* ---- API key ---- */
+"Connect to Claude" = "Mit Claude verbinden";
+"Parley talks to the Claude API with your own key. The Max, Ultra and Team plans include API credits each month." = "Parley spricht mit deinem eigenen Schlüssel mit der Claude-API. Die Abos Max, Ultra und Team enthalten jeden Monat API-Guthaben.";
+"Get the credits of your plan: claude.ai, Settings, Billing." = "Hol dir das Guthaben deines Abos: claude.ai, Settings, Billing.";
+"Make a key: platform.claude.com, API Keys." = "Erstelle einen Schlüssel: platform.claude.com, API Keys.";
+"Connect" = "Verbinden";
+"Type the Key on a Computer" = "Am Computer eingeben";
+"Remove the Key" = "Schlüssel entfernen";
+"Remove the key from this iPhone?" = "Den Schlüssel von diesem iPhone entfernen?";
+"Remove" = "Entfernen";
+"iOS cannot save the key" = "iOS kann den Schlüssel nicht speichern";
+"Copy it again from platform.claude.com." = "Kopiere ihn nochmal von platform.claude.com.";
+"This key does not work" = "Dieser Schlüssel geht nicht";
+"Computer" = "Computer";
+"Open this page on a computer in the same Wi-Fi:" = "Öffne diese Seite auf einem Computer im selben WLAN:";
+"Then type your key and this code there:" = "Gib dort deinen Schlüssel und diesen Code ein:";
+"The iPhone waits for the key." = "Das iPhone wartet auf den Schlüssel.";
+"The iPhone has no Wi-Fi connection now." = "Das iPhone ist gerade nicht im WLAN.";
+
+/* ---- the page on the computer ---- */
+"API key" = "API-Schlüssel";
+"Code on the screen of your iPhone" = "Code auf dem Bildschirm deines iPhones";
+"Send to iPhone" = "An das iPhone senden";
+"Your browser encrypts the key with the code. Other people in the Wi-Fi cannot read it." = "Dein Browser verschlüsselt den Schlüssel mit dem Code. Andere Leute im WLAN können ihn nicht lesen.";
+"Done. Continue on your iPhone." = "Fertig. Mach auf deinem iPhone weiter.";
+"The code is not correct. Look at your iPhone and try again." = "Der Code ist nicht richtig. Schau auf dein iPhone und versuche es nochmal.";
+"The iPhone does not answer. Its screen must stay on." = "Das iPhone antwortet nicht. Sein Bildschirm muss an bleiben.";
+
+/* ---- problems ---- */
+"Open Settings" = "Einstellungen öffnen";
+"There is no connection to the internet." = "Es gibt keine Verbindung zum Internet.";
+"The connection was lost." = "Die Verbindung ist abgebrochen.";
+"The connection is not safe. Make sure that the date and time of the iPhone are correct." = "Die Verbindung ist nicht sicher. Prüfe, ob Datum und Uhrzeit des iPhones stimmen.";
+"The server gave an answer that Parley does not know." = "Der Server hat eine Antwort gegeben, die Parley nicht kennt.";
+"The API key is not correct. You can change it in the settings." = "Der API-Schlüssel ist nicht richtig. Du kannst ihn in den Einstellungen ändern.";
+"Your API account has no credit. Add credit on platform.claude.com, or claim the monthly credit of your Claude plan on claude.ai." = "Dein API-Konto hat kein Guthaben. Lade es auf platform.claude.com auf, oder hol dir auf claude.ai das monatliche Guthaben deines Claude-Abos.";
+"Your API account cannot use this model." = "Dein API-Konto kann dieses Modell nicht verwenden.";
+"This chat is too long. Start a new one." = "Dieser Chat ist zu lang. Beginne einen neuen.";
+"You reached the limit of your API account. Wait for a moment." = "Du hast das Limit deines API-Kontos erreicht. Warte einen Moment.";
+"Claude has too much to do at the moment. Try again soon." = "Claude hat gerade zu viel zu tun. Versuche es bald nochmal.";
+"Something went wrong." = "Etwas ist schiefgegangen.";
+"Claude cannot help with this request." = "Claude kann bei dieser Anfrage nicht helfen.";
+"The answer reached the maximum length." = "Die Antwort hat die maximale Länge erreicht.";
