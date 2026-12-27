@@ -1,0 +1,16 @@
+"Off" = "Aus"; "Transparency" = "Transparenz"; "Adaptive" = "Adaptiv"; "Noise Cancellation" = "Geräuschunterdrückung";
+"short-off" = "Aus"; "short-trans" = "Transparenz"; "short-adapt" = "Adaptiv"; "short-anc" = "Unterdrückung";
+"Done" = "Fertig"; "Dismiss" = "OK"; "Low Battery" = "Batterie ist schwach"; "%@: %d %% of battery remaining" = "%@: noch %d %% Batterieladung";
+"Name" = "Name"; "Listening Mode" = "Hörmodus"; "Listening Modes" = "Hörmodi"; "Less Noise" = "Weniger Geräusche"; "More Noise" = "Mehr Geräusche";
+"Conversation Awareness" = "Konversationserkennung"; "talk-foot" = "Reduziert Medienlautstärke und Hintergrundgeräusche, wenn du sprichst.";
+"Personalized Volume" = "Auto-Lautstärke"; "personal-foot" = "Passt die Lautstärke von Medien entsprechend deiner Umgebung an.";
+"Press and Hold" = "Drücken und halten"; "Left" = "Links"; "Right" = "Rechts"; "Voice Control" = "Sprachsteuerung";
+"cycle-foot" = "Halte den Stiel gedrückt, um zwischen den ausgewählten Hörmodi zu wechseln."; "Off Listening Mode" = "Hörmodus „Aus“"; "off-foot" = "Bei Aktivierung wird die Option „Aus“ in den Hörmodi der AirPods angezeigt.";
+"Automatic Ear Detection" = "Ohrerkennung"; "ears-foot" = "Hält die Musik an, wenn du einen AirPod herausnimmst, und spielt weiter, wenn du ihn wieder einsetzt.";
+"Volume Control" = "Lautstärkeregelung"; "swipe-foot" = "Streiche am Stiel nach oben oder unten, um die Lautstärke zu ändern.";
+"Pause for Sleep" = "Pause beim Einschlafen"; "Charging Case Sounds" = "Töne des Ladecase"; "Microphone" = "Mikrofon"; "Automatic" = "Automatisch"; "Always Left AirPod" = "Immer linker AirPod"; "Always Right AirPod" = "Immer rechter AirPod";
+"Accessibility" = "Bedienungshilfen"; "On This iPhone" = "Anzeigen"; "Info" = "Info"; "Connect" = "Verbinden"; "Disconnect" = "Trennen"; "away-foot" = "Öffne das Ladecase oder setze die AirPods ein, um sie zu verbinden.";
+"Press Speed" = "Drückgeschwindigkeit"; "speed-foot" = "Wie schnell du für zwei- und dreimaliges Drücken hintereinander drücken musst."; "Press and Hold Duration" = "Haltedauer"; "hold-foot" = "Wie lange du den Stiel gedrückt halten musst.";
+"Default" = "Standard"; "Slower" = "Langsamer"; "Slowest" = "Am langsamsten"; "Shorter" = "Kürzer"; "Shortest" = "Am kürzesten"; "Noise Cancellation with One AirPod" = "Mit nur einem AirPod"; "onebud-foot" = "Geräuschunterdrückung auch dann erlauben, wenn du nur einen AirPod trägst."; "Tone Volume" = "Lautstärke der Töne"; "Quieter" = "Leiser"; "Louder" = "Lauter";
+"Show When Connecting" = "Beim Verbinden zeigen"; "popup-foot" = "Batterien und Hörmodus erscheinen, sobald sich die AirPods verbinden."; "Show Mode Changes" = "Moduswechsel zeigen"; "hud-foot" = "Zeigt den neuen Hörmodus kurz an, wenn du ihn am AirPod wechselst."; "Battery in Status Bar" = "Batterie in Statusleiste"; "Low Battery Alerts" = "Batteriewarnung";
+"Model Name" = "Modellname"; "Model Number" = "Modellnummer"; "Serial Number" = "Seriennummer"; "Version" = "Version";
