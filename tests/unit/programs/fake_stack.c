@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { MaximumSent = 64, MaximumLength = 256 };
+enum { MaximumSent = 1024, MaximumLength = 256 };
 
 static pthread_mutex_t lock;
 static ConnectedCallback connected;

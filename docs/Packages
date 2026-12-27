@@ -12,17 +12,17 @@ Depiction: https://alastrantia.github.io/alass-repo/tonearm/
 Icon: file:///Applications/Tonearm.app/Icon@2x.png
 Description: A music player with a turntable. It plays songs from YouTube on iOS 6.
 Filename: debs/dev.alass.tonearm_1.1_iphoneos-arm.deb
-Size: 2631636
-MD5sum: e26badc6fbe35621b73a64f73dae1670
-SHA1: 954c8a9de5183d27375a7202754f246a2a39614c
-SHA256: 45dfb377f19df29a63e5472a6041c47873bfa7e742846b8243238c29b7ca0aac
+Size: 2631640
+MD5sum: 7d8a32548426446b726ee940bf0a0d86
+SHA1: e4e80c88be16384fc8fbbda279f29a6bda88c951
+SHA256: 0d684f95282778190d397966fabe75055fa3133015f51685ce31a119e237e1dd
 
 Package: dev.alass.parley
 Name: Parley
 Version: 1.0
 Architecture: iphoneos-arm
 Section: Social
-Installed-Size: 2338
+Installed-Size: 2247
 Depends: firmware (>= 6.0), firmware (<< 7.0)
 Maintainer: Alastrantia
 Author: Alastrantia
@@ -31,14 +31,14 @@ Depiction: https://alastrantia.github.io/alass-repo/parley/
 Icon: file:///Applications/Parley.app/Icon@2x.png
 Description: An app for the Claude API on iOS 6. It needs your own API key.
 Filename: debs/dev.alass.parley_1.0_iphoneos-arm.deb
-Size: 2089598
-MD5sum: 6746b6c05181ad044a847d09905c2a8d
-SHA1: 196a0bac916d139a92977a842d2fea18271007f0
-SHA256: 60f3118fc9ad266f0faaaefb8a250259ade7f8cae740fc9d0ad751d78357ab06
+Size: 1996268
+MD5sum: 95a6eb3bc75fab522a57e8b7fb409078
+SHA1: 20e67a8b0a101835a55662da6c0b59052914ce96
+SHA256: 500a58061f342f3069affb2e60ae3ba86c57f04127b5666247855385ed605d57
 
 Package: dev.alass.airpods
 Name: AirPods
-Version: 1.2
+Version: 1.5
 Architecture: iphoneos-arm
 Section: Tweaks
 Installed-Size: 644
@@ -49,11 +49,11 @@ Homepage: https://github.com/Alastrantia/alass-repo
 Depiction: https://alastrantia.github.io/alass-repo/airpods/
 Icon: file:///Library/Alass/airpods.png
 Description: AirPods for iOS 6: battery levels, noise control and settings.
-Filename: debs/dev.alass.airpods_1.2_iphoneos-arm.deb
-Size: 441068
-MD5sum: bd24307533d01341f6182fff693cb138
-SHA1: 29074017be762551fd7b020786547ac9f0e0babb
-SHA256: 479a8d7b337106cd8f4a9bcc62c950f153bd83fd68d65bf07062c75804aa4ea6
+Filename: debs/dev.alass.airpods_1.5_iphoneos-arm.deb
+Size: 441088
+MD5sum: 1cc6c82a227d22173df0cfdcb92a8115
+SHA1: 970070e73ce2d1671553333e85b7e953f9a84dfc
+SHA256: 657dfa693ac9747b1d9abf038eeb18a0f9182cd70a6d680a1f4e5d4c6c13a7e8
 
 Package: dev.alass.airplayfix
 Name: AirPlayFix
@@ -69,10 +69,10 @@ Depiction: https://alastrantia.github.io/alass-repo/airplayfix/
 Icon: file:///Library/Alass/airplayfix.png
 Description: Plays music from iOS 6 on new AirPlay speakers, such as the HomePod.
 Filename: debs/dev.alass.airplayfix_1.2_iphoneos-arm.deb
-Size: 20366
-MD5sum: 61ead30adeab506fe322cad737cacd05
-SHA1: 86746babf34c2ce1e3990da82836df32378407ca
-SHA256: 35503871354abd0888b1bca98e58838e42bdc8a527c3d5bc3ccefc0a444761b8
+Size: 20372
+MD5sum: aeabd832cc3848872fa352a92032ae57
+SHA1: 9a025a5e396c80680e2185bfe27a1d5952b26e4f
+SHA256: f90d9a16bca3a8a4339262d4107eea433703219cfafacd868707daf0b3906080
 
 Package: dev.alass.wpa3fix
 Name: WPA3Fix
@@ -88,7 +88,7 @@ Depiction: https://alastrantia.github.io/alass-repo/wpa3fix/
 Icon: file:///Library/Alass/wpa3fix.png
 Description: Connects iOS 6 to Wi-Fi networks that offer WPA2 and WPA3 together.
 Filename: debs/dev.alass.wpa3fix_1.2_iphoneos-arm.deb
-Size: 33024
-MD5sum: 66931e5c747dc8bf17a9c3d2828d7ea4
-SHA1: 698d80d034adb039da4d8eabe3a29962acfc570e
-SHA256: 5baa6089f2ca70c12efa2fa6eed2ea6cf959d1219307262d8d852132d7560cc5
+Size: 33026
+MD5sum: faa1afe24f34f98ce6db8eddfb01225d
+SHA1: ada2b0a51b6a6824773c62259f75de6d16d77e92
+SHA256: 73b895a239de90ca8f40e46d5424384d39947f0f9b2044765d3286361e7259ed
