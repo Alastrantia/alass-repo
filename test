@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs the tests: ./test [unit|firmware|screens|phone] [more arguments for pytest]
+# Without a name it runs all tests that need no phone. See tests/README.md.
+cd "$(dirname "$0")" || exit 1
+run="${PYTHON:-python3} -m pytest -q -p no:cacheprovider"
+parallel="-n 4 --dist loadgroup"
+case "$1" in
+unit | firmware | screens)
+    group=$1
+    shift
+    exec $run $parallel "tests/$group" "$@"
+    ;;
+phone)
+    shift
+    exec $run "tests/phone" "$@"
+    ;;
+*)
+    exec $run $parallel tests/unit tests/firmware tests/screens "$@"
+    ;;
+esac
