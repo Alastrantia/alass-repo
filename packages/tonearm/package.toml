@@ -1,0 +1,18 @@
+id = "dev.alass.tonearm"
+name = "Tonearm"
+version = "1.1"
+section = "Multimedia"
+summary = "A music player with a turntable. It plays songs from YouTube on iOS 6."
+depends = ["firmware (>= 6.0)", "firmware (<< 7.0)"]
+
+[app]
+sources = ["src/**/*.m"]
+dev_sources = ["dev/Commands.m"]
+shared = ["ui/*.m"]
+info = "res/Info.plist"
+entitlements = "res/entitlements.plist"
+artwork = "res/iTunesArtwork"
+resources = ["res", "../../shared/net/roots"]
+frameworks = ["UIKit", "Foundation", "CoreGraphics", "QuartzCore", "AVFoundation", "AudioToolbox",
+              "MediaPlayer", "CoreMotion", "Security", "CoreFoundation"]
+flags = ["-lz"]

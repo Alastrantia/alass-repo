@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>music</key>
+	<dict>
+		<key>agent</key>
+		<string>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.5 Safari/605.1.15</string>
+		<key>client</key>
+		<dict>
+			<key>clientName</key>
+			<string>WEB_REMIX</string>
+			<key>clientVersion</key>
+			<string>1.20260707.12.00</string>
+		</dict>
+		<key>number</key>
+		<string>67</string>
+	</dict>
+	<key>players</key>
+	<array>
+		<dict>
+			<key>agent</key>
+			<string>Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15</string>
+			<key>client</key>
+			<dict>
+				<key>clientName</key>
+				<string>VISIONOS</string>
+				<key>clientVersion</key>
+				<string>1.02</string>
+				<key>deviceMake</key>
+				<string>Apple</string>
+				<key>deviceModel</key>
+				<string>RealityDevice17,1</string>
+				<key>hl</key>
+				<string>en</string>
+				<key>osName</key>
+				<string>visionOS</string>
+				<key>osVersion</key>
+				<string>26.5.23O471</string>
+			</dict>
+			<key>number</key>
+			<string>101</string>
+		</dict>
+		<dict>
+			<key>agent</key>
+			<string>com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip</string>
+			<key>client</key>
+			<dict>
+				<key>androidSdkVersion</key>
+				<integer>32</integer>
+				<key>clientName</key>
+				<string>ANDROID_VR</string>
+				<key>clientVersion</key>
+				<string>1.65.10</string>
+				<key>deviceMake</key>
+				<string>Oculus</string>
+				<key>deviceModel</key>
+				<string>Quest 3</string>
+				<key>hl</key>
+				<string>en</string>
+				<key>osName</key>
+				<string>Android</string>
+				<key>osVersion</key>
+				<string>12L</string>
+			</dict>
+			<key>number</key>
+			<string>28</string>
+		</dict>
+	</array>
+</dict>
+</plist>
