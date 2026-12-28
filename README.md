@@ -1,6 +1,12 @@
-<p align="center"><img src="brand/readme/header.webp" width="100%" align="top" alt="alass repo: apps and tweaks for iOS 6"><a href="packages/tonearm"><img src="brand/readme/tonearm.webp" width="35%" align="top" alt="Tonearm: YouTube on a turntable"></a><a href="packages/parley"><img src="brand/readme/parley.webp" width="30%" align="top" alt="Parley: a chat app for Claude"></a><a href="packages/airpods"><img src="brand/readme/airpods.webp" width="35%" align="top" alt="AirPods: batteries and noise control"></a><a href="packages/airplayfix"><img src="brand/readme/airplayfix.webp" width="50%" align="top" alt="AirPlayFix: music on new AirPlay speakers"></a><a href="packages/wpa3fix"><img src="brand/readme/wpa3fix.webp" width="50%" align="top" alt="WPA3Fix: Wi-Fi with WPA2 and WPA3"></a></p>
+<p align="center"><a href="packages/airplayfix/README.md"><img src="brand/readme/airplayfix.webp" width="20%" align="top" alt="AirPlayFix: music on new AirPlay speakers"></a><a href="packages/parley/README.md"><img src="brand/readme/parley.webp" width="20%" align="top" alt="Parley: a chat app for Claude"></a><a href="packages/tonearm/README.md"><img src="brand/readme/tonearm.webp" width="20%" align="top" alt="Tonearm: YouTube on a turntable"></a><a href="packages/airpods/README.md"><img src="brand/readme/airpods.webp" width="20%" align="top" alt="AirPods: batteries and noise control"></a><a href="packages/wpa3fix/README.md"><img src="brand/readme/wpa3fix.webp" width="20%" align="top" alt="WPA3Fix: Wi-Fi with WPA2 and WPA3"></a></p>
 
-These packages give an old iPhone some of the features of a new one. They are for a jailbroken iPhone 4, iPhone 4S or iPhone 5 with iOS 6. Touch an icon to read more.
+These packages give an old iPhone some of the features of a new one. They are for a jailbroken iPhone 4, iPhone 4S or iPhone 5 with iOS 6. Touch an icon or a name to read more.
+
+- [Tonearm](packages/tonearm/README.md): YouTube on a turntable.
+- [Parley](packages/parley/README.md): a chat app for Claude.
+- [AirPods](packages/airpods/README.md): batteries and noise control.
+- [AirPlayFix](packages/airplayfix/README.md): music on new AirPlay speakers.
+- [WPA3Fix](packages/wpa3fix/README.md): Wi-Fi with WPA2 and WPA3.
 
 ## Install
 

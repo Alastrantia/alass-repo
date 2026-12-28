@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Makes the pictures of the READMEs: icons on the wallpaper with drops of water.
+"""Makes the pictures of the READMEs: Cover Flow for the repo, an icon on the wallpaper for each package.
 
     brand/readme.py [main] [packages]
 
 The main picture looks like one picture, but GitHub permits only one link for each picture. Thus it
-is cut into one slice for the header and one slice for each icon. README.md puts them together again.
+is cut into one slice for each icon. README.md puts them together again.
 """
 import sys
 from pathlib import Path
@@ -16,23 +16,18 @@ from scipy.ndimage import gaussian_filter
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "shared/art")]
 from glyphs import text_mask  # noqa: E402
-from kit import coverage, gradient, paint, rounded_rect_distance, shift  # noqa: E402
+from kit import add_light, coverage, gradient, grid, multiply, paint, rounded_rect_distance, shift  # noqa: E402
 
 WIDTH = 1840  # README.md shows the pictures at about half of this size
 CORNER = 60
-BAR = 236  # the height of the black glass
-BOLD, LIGHT = 1, 7  # faces in the file of Helvetica Neue
 
-# name: (its slice, center of the icon, top of the icon, size, angle, name to show, text)
-# A slice is (left, top, right, bottom). Its width must be a full percentage of WIDTH.
-ROW_1, ROW_2, HEIGHT = BAR, 830, 1400
-ICONS = {
-    "tonearm": ((0, ROW_1, 644, ROW_2), 340, 298, 330, 5, "Tonearm", "YouTube on a turntable"),
-    "parley": ((644, ROW_1, 1196, ROW_2), 924, 352, 290, -4, "Parley", "A chat app for Claude"),
-    "airpods": ((1196, ROW_1, WIDTH, ROW_2), 1500, 304, 306, 3, "AirPods", "Batteries and noise control"),
-    "airplayfix": ((0, ROW_2, 920, HEIGHT), 606, 866, 276, -6, "AirPlayFix", "Music on new AirPlay speakers"),
-    "wpa3fix": ((920, ROW_2, WIDTH, HEIGHT), 1246, 912, 276, 5, "WPA3Fix", "Wi-Fi with WPA2 and WPA3"),
-}
+# name: (place in Cover Flow, angle on the wallpaper). Place 0 is the middle.
+ICONS = {"tonearm": (0, 5), "parley": (-1, -4), "airpods": (1, 3), "airplayfix": (-2, -6), "wpa3fix": (2, 5)}
+
+HEIGHT, FLOOR = 660, 440  # of the main picture, and where its icons stand
+COVER = 360  # the size of an icon in Cover Flow
+CAMERA, EYE = 1500, 190  # the distance of the camera, and its height above the floor
+SLICE = WIDTH // len(ICONS)  # must be a full percentage of WIDTH
 
 PACKAGE_HEIGHT, PACKAGE_ICON = 480, 320
 
@@ -51,21 +46,51 @@ def round_corners(picture):
     picture[..., 3] = coverage(rounded_rect_distance(WIDTH, height, 0, 0, WIDTH, height, CORNER))
 
 
-def glass_bar():
-    """The black glass of the lock screen: the upper half reflects light."""
-    bar = gradient(WIDTH, BAR, [(0, "#565b63"), (.5, "#24272c"), (.501, "#0b0c0e"), (1, "#121417")])
-    bar[..., 3] = np.where(np.arange(BAR)[:, None] < BAR / 2, .66, .80)
-    bar[-2] = (1, 1, 1, .28)
-    bar[-1] = (0, 0, 0, .8)
-    return bar
+def write(picture, words, size, y, color):
+    """Bold text in the middle, with a dark shadow."""
+    mask = text_mask(WIDTH, len(picture), words, size, WIDTH / 2, y)
+    paint(picture, "#000000", np.clip(gaussian_filter(shift(mask, 0, 2), 1) * 1.25, 0, 1), .75)
+    paint(picture, color, mask)
 
 
-def write(picture, words, size, x, y, face, blur=1.):
-    """White text with a dark shadow, as below the icons on the home screen."""
-    picture = picture[max(y - 2 * size, 0):y + 2 * size]  # only this strip changes, this is faster
-    mask = text_mask(WIDTH, len(picture), words, size, x, min(y, 2 * size), face=face)
-    paint(picture, "#0b1420", np.clip(gaussian_filter(shift(mask, 0, 3), blur) * (1 + blur / 4), 0, 1), .75)
-    paint(picture, "#ffffff", mask)
+def with_reflection(name):
+    """An icon, and below it the same icon upside down, which becomes weaker."""
+    with Image.open(HERE.parent / "packages" / name / "icon.png") as file:
+        icon = file.convert("RGBA")
+    size = icon.width
+    mirror = np.asarray(icon.transpose(Image.FLIP_TOP_BOTTOM)).copy()
+    fade = .42 * np.clip(1 - np.arange(size) / (size * .52), 0, 1) ** 1.3
+    mirror[..., 3] = (mirror[..., 3] * fade[:, None]).astype(np.uint8)
+    both = Image.new("RGBA", (size, 2 * size))
+    both.paste(icon, (0, 0))
+    both.paste(Image.fromarray(mirror, "RGBA"), (0, size + 3))
+    return both
+
+
+def corners_of_cover(place):
+    """Where the camera sees the corners of an icon and its reflection, clockwise from the upper left."""
+    side = np.sign(place)
+    angle = np.radians(50) * side
+    center, depth = side * (92 + 300 * abs(place)), -70 * abs(side)
+    corners = []
+    for x, y in ((-.5, 1), (.5, 1), (.5, -1), (-.5, -1)):
+        zoom = CAMERA / (CAMERA - depth - x * COVER * np.sin(angle))
+        corners.append((WIDTH / 2 + (center + x * COVER * np.cos(angle)) * zoom,
+                        FLOOR - EYE - (y * COVER - EYE) * zoom))
+    return corners
+
+
+def warp(image, corners):
+    """Pull the corners of an image to the given points. The result is as large as the main picture."""
+    scale = 2  # draw large, for smooth edges
+    rows, values = [], []
+    for (u, v), corner in zip(((0, 0), (image.width, 0), image.size, (0, image.height)), corners):
+        x, y = np.multiply(corner, scale)
+        rows += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+        values += [u, v]
+    size = (WIDTH * scale, HEIGHT * scale)
+    large = image.transform(size, Image.PERSPECTIVE, tuple(np.linalg.solve(rows, values)), Image.BICUBIC)
+    return np.asarray(large.resize((WIDTH, HEIGHT), Image.LANCZOS), np.float32) / 255
 
 
 def put_icon(picture, name, center, top, size, angle):
@@ -92,23 +117,24 @@ def save(picture, path):
 
 
 def make_main():
-    picture = wallpaper(0, HEIGHT)
-    bar = glass_bar()
-    paint(picture[:BAR], bar, bar[..., 3])
-    write(picture, "alass repo", 132, WIDTH / 2, 84, LIGHT)
-    write(picture, "Apps and tweaks for iOS 6", 38, WIDTH / 2, 196, 0)
-    for name, (_, center, top, size, angle, title, text) in ICONS.items():
-        put_icon(picture, name, center, top, size, angle)
-        write(picture, title, 50, center, top + size + 64, BOLD, blur=4)
-        write(picture, text, 36, center, top + size + 118, BOLD, blur=4)
+    picture = gradient(WIDTH, HEIGHT, [(0, "#000000"), (.5, "#0a0b0d"), (.68, "#212429"), (1, "#050506")])
+    x, y = grid(WIDTH, HEIGHT)
+    add_light(picture, .1 * np.exp(-((x - WIDTH / 2) / 620) ** 2 - ((y - FLOOR) / 150) ** 2))
+    # The icon in the middle is in front of all others, so paint it last.
+    for name, (place, _) in sorted(ICONS.items(), key=lambda item: -abs(item[1][0])):
+        cover = warp(with_reflection(name), corners_of_cover(place))
+        paint(picture, "#000000", gaussian_filter(cover[..., 3], 12), .5)
+        paint(picture, multiply(cover, np.float32(.92 if place else 1)))
+    write(picture, "alass repo", 46, 556, "#ffffff")
+    write(picture, "Apps and tweaks for iOS 6", 34, 608, "#a9adb5")
     round_corners(picture)
-    save(picture[:BAR], HERE / "readme/header.webp")
-    for name, ((left, top, right, bottom), *_) in ICONS.items():
-        save(picture[top:bottom, left:right], HERE / "readme" / f"{name}.webp")
+    for name, (place, _) in ICONS.items():
+        left = (place + len(ICONS) // 2) * SLICE
+        save(picture[:, left:left + SLICE], HERE / "readme" / f"{name}.webp")
 
 
 def make_packages():
-    for number, (name, (*_, angle, _, _)) in enumerate(ICONS.items()):
+    for number, (name, (_, angle)) in enumerate(ICONS.items()):
         picture = wallpaper(230 * number, PACKAGE_HEIGHT)
         put_icon(picture, name, WIDTH // 2, (PACKAGE_HEIGHT - PACKAGE_ICON) // 2 - 6, PACKAGE_ICON, angle)
         round_corners(picture)
