@@ -10,6 +10,10 @@ typedef enum { TASearchSongs, TASearchAlbums, TASearchVideos } TASearchKind;
 @property (nonatomic) double loudness;  // dB above the reference level of YouTube
 @end
 
+// The code of the error if YouTube takes the app for a bot. A new try can succeed: it uses a new
+// connection and a new visitor id.
+enum { TAYouTubeSaysBot = 2 };
+
 // All calls block. Run them through TABackground.
 @interface TAYouTube : NSObject
 + (TAStreamInfo *)resolve:(NSString *)vid attempt:(int)attempt error:(NSError **)error;

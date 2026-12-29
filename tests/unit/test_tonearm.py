@@ -108,6 +108,25 @@ def test_errors_have_a_text(core):
     core("offline", False)
 
 
+def test_a_new_try_helps_if_youtube_says_bot(core, play):
+    answers_left = 5
+
+    def refuse(answer):
+        nonlocal answers_left
+        if "playabilityStatus" not in answer or not answers_left:
+            return answer
+        answers_left -= 1
+        return {"playabilityStatus": {"status": "LOGIN_REQUIRED", "reason": "Sign in to confirm you’re not a bot"}}
+    core.server.requests.clear()
+    core.server.change = refuse
+    try:
+        report, _ = play(SONGS[5], ["wait", 4], ["pull", 1])
+    finally:
+        core.server.change = None
+    assert report["events"][0] == ["start", SONGS[5].id]
+    assert core.server.requests.count("music/get_search_suggestions") >= 5  # a new visitor id for each try
+
+
 WRONG_VALUES = [None, 0, "", "text", [], {}, [None], {"runs": None}, {"runs": [1]}, {"runs": [{"text": 5}]}]
 
 

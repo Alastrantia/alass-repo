@@ -32,8 +32,10 @@
                 if (error) lastError = error;
                 TALog(@"%@ attempt %d: %@", _track.vid, attempt, error.localizedDescription);
                 // The error domain "Tonearm" means that YouTube said no. The network is not the
-                // cause, so stop.
-                if (!_info && [error.domain isEqualToString:@"Tonearm"] && attempt >= 1) break;
+                // cause, so stop. But a new try can help if YouTube takes the app for a bot.
+                if (!_info && [error.domain isEqualToString:@"Tonearm"] && attempt >= 1 &&
+                    error.code != TAYouTubeSaysBot)
+                    break;
             }
         }
         [self failWithError:lastError];

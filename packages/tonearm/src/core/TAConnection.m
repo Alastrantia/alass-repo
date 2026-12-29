@@ -60,6 +60,11 @@ static BOOL WaitForData(int fd, double seconds) {
     return result > 0;
 }
 
+// The servers that answer questions about songs. The audio and the covers come from other servers.
+static BOOL IsYouTube(NSString *host) {
+    return [host hasSuffix:@".youtube.com"];
+}
+
 // Opens a TCP socket to the host with one address family. -1 if it fails.
 static int Dial(const char *host, const char *port, int family, double timeout) {
 #ifdef ALASS_DEV
@@ -183,6 +188,13 @@ static void WakeRadio(void) {
     }
 }
 
++ (void)closeIdleToYouTube {
+    @synchronized(gIdle) {
+        for (NSInteger i = (NSInteger)gIdle.count - 1; i >= 0; i--)
+            if (IsYouTube(((TAConnection *)gIdle[i])->host)) [gIdle removeObjectAtIndex:i];
+    }
+}
+
 #pragma mark connect
 
 // A YouTube audio URL works only from the address that asked for it. NSURLConnection selects IPv4
@@ -198,12 +210,13 @@ static void WakeRadio(void) {
 }
 
 // RSA certificates are much faster to check than ECDSA certificates on the A4 chip. Each iOS 6
-// device has AES-128-CBC-SHA. So the first handshake permits only these four suites.
-static void EnableFastCiphers(SSLContextRef context) {
+// device has AES-128-CBC-SHA. So the first handshake permits only these four suites. The last two
+// have no elliptic curves: the A4 chip needs 3 ms for them, and 33 ms for the first two.
+static void EnableFastCiphers(SSLContextRef context, BOOL onlyFastest) {
     SSLCipherSuite wanted[] = {0xC013, 0xC014, 0x002F, 0x0035}, supported[256], enabled[4];
     size_t supportedCount = 256, enabledCount = 0;
     if (SSLGetSupportedCiphers(context, supported, &supportedCount) == noErr)
-        for (int i = 0; i < 4; i++)
+        for (int i = onlyFastest ? 2 : 0; i < 4; i++)
             for (size_t j = 0; j < supportedCount; j++)
                 if (supported[j] == wanted[i]) {
                     enabled[enabledCount++] = wanted[i];
@@ -233,6 +246,10 @@ static void EnableFastCiphers(SSLContextRef context) {
     }
     return noErr;
 }
+// YouTube measures how long the client needs for its answer in the handshake. If that is more than
+// about 15 ms, YouTube takes the client for a bot behind a proxy, and no song plays on this
+// connection. So for YouTube, the certificate check comes after the handshake. It is still before
+// the first request.
 - (OSStatus)handshakeWithAllCiphers:(BOOL)allCiphers {
 #ifdef ALASS_DEV
     if (TestNetworkServer) return noErr; // no TLS: `ssl` stays NULL
@@ -246,7 +263,8 @@ static void EnableFastCiphers(SSLContextRef context) {
     SSLSetProtocolVersionMax(context, kTLSProtocol12);
     // The handshake stops for the certificate check, which this class does itself.
     SSLSetSessionOption(context, kSSLSessionOptionBreakOnServerAuth, true);
-    if (!allCiphers) EnableFastCiphers(context);
+    BOOL checkLater = IsYouTube(host) && !allCiphers;
+    if (!allCiphers) EnableFastCiphers(context, checkLater);
     CFAbsoluteTime end = CFAbsoluteTimeGetCurrent() + 15; // seconds
     for (;;) {
         OSStatus status = SSLHandshake(context);
@@ -255,7 +273,9 @@ static void EnableFastCiphers(SSLContextRef context) {
             if (left <= 0 || !WaitForData(fd, left)) return errSSLClosedAbort;
             continue;
         }
+        if (status == noErr && checkLater) return [self checkCertificate];
         if (status != errSSLServerAuthCompleted) return status;
+        if (checkLater) continue;
         OSStatus trustStatus = [self checkCertificate];
         if (trustStatus != noErr) return trustStatus;
     }

@@ -2,6 +2,7 @@
 // code uses the JSON endpoints of YouTube Music and of the YouTube player. The client names and
 // versions come from yt-dlp, extractor/youtube/_base.py (public domain).
 #import "TAYouTubeInternal.h"
+#import "TAConnection.h"
 
 @implementation TAStreamInfo
 @end
@@ -114,21 +115,34 @@ static NSDictionary *gClientTable;
 
 #pragma mark audio
 
-// Gets a visitor id if there is none. `renew` replaces the old one.
-+ (void)fetchVisitorId:(BOOL)renew {
+// Gets a visitor id if there is none. `renew` replaces the old one. NO if there is no connection.
++ (BOOL)fetchVisitorId:(BOOL)renew error:(NSError **)error {
     BOOL have;
     @synchronized(self) {
         have = gVisitorId != nil;
     }
-    if (have && !renew) return;
+    if (have && !renew) return YES;
     @synchronized(self) {
         gVisitorId = nil;
     }
-    [self music:@"music/get_search_suggestions" body:@{@"input" : @"a"} error:NULL];
+    NSError *failure = nil;
+    [self music:@"music/get_search_suggestions" body:@{@"input" : @"a"} error:&failure];
     @synchronized(self) {
         have = gVisitorId != nil;
     }
-    if (!have) [self music:@"browse" body:@{@"browseId" : @"FEmusic_charts"} error:NULL];
+    if (have) return YES;
+    if (![failure.domain isEqualToString:NSURLErrorDomain])
+        [self music:@"browse" body:@{@"browseId" : @"FEmusic_charts"} error:&failure];
+    if (![failure.domain isEqualToString:NSURLErrorDomain]) return YES;
+    if (error) *error = failure;
+    return NO;
+}
+// YouTube decides for each connection and for each visitor id. So forget both.
++ (void)forgetVisitor {
+    [TAConnection closeIdleToYouTube];
+    @synchronized(self) {
+        gVisitorId = nil;
+    }
 }
 // A number that YouTube sends as a number or as a text. 0 if it is something else.
 static double Number(id json, NSString *key) {
@@ -156,8 +170,9 @@ static NSDictionary *BestAudioFormat(id json) {
     return best;
 }
 + (TAStreamInfo *)resolve:(NSString *)vid attempt:(int)attempt error:(NSError **)error {
-    [self fetchVisitorId:attempt == 2];
+    if (![self fetchVisitorId:attempt == 2 error:error]) return nil;
     NSString *reason = nil; // the first reason that YouTube gives
+    BOOL saysBot = NO;
     NSError *networkError = nil;
     NSArray *players = [self clientTable][@"players"];
     for (NSUInteger k = 0; k < players.count; k++) {
@@ -172,7 +187,15 @@ static NSDictionary *BestAudioFormat(id json) {
         if (!json) continue;
         NSString *status = TAJSONString(json, @"playabilityStatus.status");
         if (![status isEqualToString:@"OK"]) {
-            reason = reason ?: TAJSONString(json, @"playabilityStatus.reason") ?: status;
+            NSString *text = TAJSONString(json, @"playabilityStatus.reason") ?: status;
+            reason = reason ?: text;
+            // The requests ask for English texts. An age limit has the same status.
+            if ([status isEqualToString:@"LOGIN_REQUIRED"] &&
+                [text rangeOfString:@"a bot"].location != NSNotFound) {
+                saysBot = YES;
+                [self forgetVisitor];
+                [self fetchVisitorId:NO error:NULL];
+            }
             continue;
         }
         NSDictionary *best = BestAudioFormat(json);
@@ -188,9 +211,13 @@ static NSDictionary *BestAudioFormat(id json) {
         info.client = player[@"client"][@"clientName"];
         return info;
     }
-    if (error)
-        *error =
-            reason ? TAError(reason) : (networkError ?: TAError(Tr(@"YouTube did not answer.")));
+    NSError *result =
+        reason ? TAError(reason) : (networkError ?: TAError(Tr(@"YouTube did not answer.")));
+    if (saysBot)
+        result = [NSError errorWithDomain:result.domain
+                                     code:TAYouTubeSaysBot
+                                 userInfo:result.userInfo];
+    if (error) *error = result;
     return nil;
 }
 

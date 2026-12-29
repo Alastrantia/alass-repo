@@ -15,6 +15,8 @@
 + (TAConnection *)idleForHost:(NSString *)host;
 // Puts the connection into the pool for the next request.
 - (void)keepForReuse;
+// Closes the connections to YouTube that wait in the pool.
++ (void)closeIdleToYouTube;
 // Opens the TCP socket to `host`. NO if there is no connection.
 - (BOOL)dialPort:(NSString *)port wakeRadio:(BOOL)wakeRadio;
 // Does the TLS handshake and checks the certificate. `allCiphers` permits each cipher suite.
