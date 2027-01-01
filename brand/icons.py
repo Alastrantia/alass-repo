@@ -1,6 +1,6 @@
 """Makes the icon of the repo and the icons of the tweaks. For the apps, it uses the pictures from packages/*/art.
 
-Usage: icons.py [repo] [airpods] [airplayfix] [wpa3fix] [apps]
+Usage: icons.py [repo] [airpods] [airplayfix] [wpa3fix] [passfix] [apps]
 """
 import sys
 from pathlib import Path
@@ -127,6 +127,31 @@ def draw_wpa3fix():
     save(bevel(picture), "packages/wpa3fix/icon.png")
 
 
+def draw_passfix():
+    """A paper pass with a barcode, on the dark cloth of Passbook."""
+    picture = light_from_above(cloth("#3a3f46", .07), .12, .7)
+    x, y = grid(N, N)
+    card = rounded_rect_distance(N, N, 172, 150, 852, 874, 56)
+    for center in (172, 852):  # the two holes at the sides of a ticket
+        card = np.maximum(card, -circle_distance(N, N, center, 430, 44))
+    card = coverage(card)
+    paint(picture, "#000000", gaussian_filter(shift(card, 0, 26), 24), .7)
+    paint(picture, gradient(N, N, [(.15, "#5fb0ee"), (.42, "#2f7fca")]), card)
+    paper = card * coverage(430 - y)
+    paint(picture, gradient(N, N, [(.42, "#ffffff"), (.86, "#e4e7ea")]), paper)
+    for left, top, right, opacity in ((236, 222, 470, .95), (236, 306, 640, .6), (700, 222, 788, .95)):
+        line = coverage(rounded_rect_distance(N, N, left, top, right, top + 44, 14))
+        paint(picture, "#ffffff", line, opacity)
+    position = 252
+    for number, width in enumerate((3, 1, 1, 2, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 2, 3, 1, 2)):
+        if number % 2 == 0:
+            paint(picture, "#15181c", coverage(rounded_rect_distance(N, N, position, 520, position + width * 15, 786, 2)))
+        position += width * 15
+    inner_shadow(picture, card, 6, 2.5, "#ffffff", .7)
+    inner_shadow(picture, card, -6, 4, "#1a2430", .4)
+    save(bevel(picture), "packages/passfix/icon.png")
+
+
 def copy_app_icons():
     for name in ("tonearm", "parley"):
         with Image.open(ROOT / "packages" / name / "res/iTunesArtwork") as artwork:
@@ -135,6 +160,7 @@ def copy_app_icons():
 
 
 ICONS = {"repo": draw_repo, "airpods": draw_airpods, "airplayfix": draw_airplayfix, "wpa3fix": draw_wpa3fix,
+         "passfix": draw_passfix,
          "apps": copy_app_icons}
 
 if __name__ == "__main__":

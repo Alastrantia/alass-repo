@@ -92,3 +92,22 @@ Size: 33024
 MD5sum: 3dcd7b8350af49c19f4ba431eecc0e68
 SHA1: cc0d40013852e2d1f0139f3384cd42e39b3ddea6
 SHA256: 87f42e85ab2d325bf99e0e6b6c43e059db14dd724dd5d61403f78dc64ba1d639
+
+Package: dev.alass.passfix
+Name: PassFix
+Version: 1.0
+Architecture: iphoneos-arm
+Section: Tweaks
+Installed-Size: 57
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Maintainer: Alastrantia
+Author: Alastrantia
+Homepage: https://github.com/Alastrantia/alass-repo
+Depiction: https://alastrantia.github.io/alass-repo/passfix/
+Icon: file:///Library/Alass/passfix.png
+Description: Shows the barcodes of new Wallet passes in Passbook on iOS 6.
+Filename: debs/dev.alass.passfix_1.0_iphoneos-arm.deb
+Size: 32176
+MD5sum: cb9d974740ae8933e17536b0443bdcfc
+SHA1: 65a2fbaa6f6fe7556dc2435ec00fb755032b960f
+SHA256: c77e56fc35af98f45f58b01b5f593ac4efa0824724bc75976918addf7589a429

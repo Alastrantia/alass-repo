@@ -21,13 +21,15 @@ from kit import add_light, coverage, gradient, grid, multiply, paint, rounded_re
 WIDTH = 1840  # README.md shows the pictures at about half of this size
 CORNER = 60
 
-# name: (place in Cover Flow, angle on the wallpaper). Place 0 is the middle.
-ICONS = {"tonearm": (0, 5), "parley": (-1, -4), "airpods": (1, 3), "airplayfix": (-2, -6), "wpa3fix": (2, 5)}
+# name: (place in Cover Flow, angle on the wallpaper). Place 0 is the middle, None is not in Cover Flow.
+ICONS = {"tonearm": (0, 5), "parley": (-1, -4), "airpods": (1, 3), "airplayfix": (-2, -6), "wpa3fix": (2, 5),
+         "passfix": (None, -5)}
+COVERS = {name: place for name, (place, _) in ICONS.items() if place is not None}
 
 HEIGHT, FLOOR = 660, 440  # of the main picture, and where its icons stand
 COVER = 360  # the size of an icon in Cover Flow
 CAMERA, EYE = 1500, 190  # the distance of the camera, and its height above the floor
-SLICE = WIDTH // len(ICONS)  # must be a full percentage of WIDTH
+SLICE = WIDTH // len(COVERS)  # must be a full percentage of WIDTH
 
 PACKAGE_HEIGHT, PACKAGE_ICON = 480, 320
 
@@ -121,15 +123,15 @@ def make_main():
     x, y = grid(WIDTH, HEIGHT)
     add_light(picture, .1 * np.exp(-((x - WIDTH / 2) / 620) ** 2 - ((y - FLOOR) / 150) ** 2))
     # The icon in the middle is in front of all others, so paint it last.
-    for name, (place, _) in sorted(ICONS.items(), key=lambda item: -abs(item[1][0])):
+    for name, place in sorted(COVERS.items(), key=lambda item: -abs(item[1])):
         cover = warp(with_reflection(name), corners_of_cover(place))
         paint(picture, "#000000", gaussian_filter(cover[..., 3], 12), .5)
         paint(picture, multiply(cover, np.float32(.92 if place else 1)))
     write(picture, "alass repo", 46, 556, "#ffffff")
     write(picture, "Apps and tweaks for iOS 6", 34, 608, "#a9adb5")
     round_corners(picture)
-    for name, (place, _) in ICONS.items():
-        left = (place + len(ICONS) // 2) * SLICE
+    for name, place in COVERS.items():
+        left = (place + len(COVERS) // 2) * SLICE
         save(picture[:, left:left + SLICE], HERE / "readme" / f"{name}.webp")
 
 

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PassFix</title>
+<link rel="icon" href="../icon.png">
+<style>
+/* The look of the Settings app in iOS 6. The page must also work in Safari of iOS 6. */
+* { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box }
+html { -webkit-text-size-adjust: none; background: #d3d7dd url(../linen.png) }
+@media (-webkit-min-device-pixel-ratio: 1.5) { html { -webkit-background-size: 64px; background-size: 64px } }
+body { max-width: 640px; margin: 0 auto; padding: 20px 10px; font: 17px/22px "Helvetica Neue", Helvetica, Arial, sans-serif; color: #000 }
+a { color: #324f85; text-decoration: none }
+header { display: table; margin: 0 5px 20px }
+header img, header div { display: table-cell; vertical-align: middle }
+header div { padding-left: 14px }
+h1 { font-size: 26px; line-height: 30px; color: #2b3647; text-shadow: 0 1px 0 #fff }
+header p, h2, .note { color: #4c566c; text-shadow: 0 1px 0 rgba(255, 255, 255, .8) }
+h2 { margin: 22px 10px 8px; font-size: 17px }
+ul, ol { list-style: none; border: 1px solid #a7abb0; border-radius: 10px; background: #f9f9f9; -webkit-box-shadow: 0 1px 0 #fff; box-shadow: 0 1px 0 #fff; margin-bottom: 20px }
+li { padding: 11px 12px; border-top: 1px solid #d1d4d8 }
+li:first-child { border-top: 0 }
+ol { counter-reset: step }
+ol li { position: relative; padding-left: 40px }
+ol li:before { counter-increment: step; content: counter(step); position: absolute; left: 14px; font-weight: bold; color: #324f85 }
+.link { padding: 0 }
+.link a { display: block; position: relative; padding: 11px 34px 11px 12px; font-weight: bold; color: #000 }
+.link a:after { content: ""; position: absolute; right: 15px; top: 50%; width: 8px; height: 8px; margin-top: -5px; border: solid #8c8f94; border-width: 3px 3px 0 0; -webkit-transform: rotate(45deg); transform: rotate(45deg) }
+.link a:active { color: #fff; background: #0f71ea }
+.package a { min-height: 80px; padding-left: 82px }
+.package img { position: absolute; left: 12px; top: 11px }
+.package b, .package span { display: block }
+.package span { font-weight: normal; font-size: 14px; line-height: 18px; color: #6b7079; margin-top: 2px }
+.screens { margin: 0 -10px 20px; padding: 0 10px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch }
+.screens img { margin-right: 12px }
+.note { margin: 0 10px 20px; font-size: 14px; line-height: 19px; text-align: center }
+code { font: 15px/20px Courier, monospace; word-break: break-all }
+</style>
+</head>
+<body>
+<header><img src="icon.png" width="76" height="76" alt=""><div><h1>PassFix</h1><p>Version 1.0</p></div></header>
+<ul><li>Shows the barcodes of new Wallet passes in Passbook on iOS 6.</li></ul>
+<h2>What it does</h2>
+<ul><li>Shows QR, PDF417 and Aztec codes of new passes.</li><li>Draws Code 128, Code 39, EAN 13, ITF and Codabar, which iOS 6 does not know.</li><li>Accepts passes that iOS 6 refuses because of their barcode.</li><li>Shows the barcodes of passes that are in Passbook already.</li></ul>
+<h2>Good to know</h2>
+<ul><li>iOS 6 still checks the signature of each pass.</li><li>If a pass has a barcode for old phones, the tweak does not change it.</li><li>A long Code 128 barcode has very thin lines. Some scanners cannot read it from the screen.</li><li>If the text is too long for lines, the tweak shows a PDF417 code with the same text.</li><li>New designs, such as Poster Generic, do not work if the pass has no older design.</li><li>There were only automatic tests. Nobody used this version on an iPhone yet.</li></ul>
+<ul><li class="link"><a href="https://github.com/Alastrantia/alass-repo/tree/main/packages/passfix">Source and instructions</a></li></ul>
+</body>
+</html>

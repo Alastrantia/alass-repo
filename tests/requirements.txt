@@ -3,3 +3,4 @@ pytest-xdist
 pillow
 numpy
 cryptography
+zxing-cpp

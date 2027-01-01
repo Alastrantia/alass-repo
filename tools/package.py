@@ -87,7 +87,8 @@ class Package:
         library = self.root / TWEAK_FOLDER / f"{tweak['name']}.dylib"
         self._link(library, tweak, ["-dynamiclib", "-install_name", f"/{TWEAK_FOLDER}/{library.name}"])
         self._sign(library)
-        rules = {key.capitalize(): tweak[key] for key in ("executables", "bundles") if key in tweak}
+        # Substrate wants all rules to be true. With the mode "Any", one of them is sufficient.
+        rules = {key.capitalize(): tweak[key] for key in ("executables", "bundles", "mode") if key in tweak}
         library.with_suffix(".plist").write_bytes(plistlib.dumps({"Filter": rules}, fmt=plistlib.FMT_BINARY))
 
     def _tool(self, tool):

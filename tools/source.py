@@ -23,7 +23,7 @@ from materials import linen  # noqa: E402
 from package import ROOT, SITE, Package, all_names  # noqa: E402
 
 DOCS = ROOT / "docs"
-ORDER = ["tonearm", "parley", "airpods", "airplayfix", "wpa3fix"]
+ORDER = ["tonearm", "parley", "airpods", "airplayfix", "wpa3fix", "passfix"]
 RELEASE = """Origin: alass repo
 Label: alass repo
 Suite: stable

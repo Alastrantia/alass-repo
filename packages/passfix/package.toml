@@ -1,0 +1,15 @@
+id = "dev.alass.passfix"
+name = "PassFix"
+version = "1.0"
+section = "Tweaks"
+summary = "Shows the barcodes of new Wallet passes in Passbook on iOS 6."
+depends = ["mobilesubstrate", "firmware (>= 6.0)", "firmware (<< 7.0)"]
+restart = ["passd", "Shoebox", "ShoeboxUIService", "MobileMail", "MobileSafari"]
+
+[[tweak]]
+name = "PassFix"
+sources = ["src/*.c", "src/*.m"]
+executables = ["passd"]
+bundles = ["com.apple.PassKit"]
+mode = "Any"
+frameworks = ["Foundation", "CoreFoundation", "CoreGraphics"]
