@@ -16,6 +16,7 @@
 #include <sys/stat.h>
 #include <sys/un.h>
 #include <syslog.h>
+#include <time.h>
 #include <unistd.h>
 
 #define MAX_CLIENTS 8
@@ -28,6 +29,25 @@ typedef struct {
 
 static Client clients[MAX_CLIENTS];
 
+// Keep the last lines: if the file is full, it replaces the older file.
+static void WriteToFile(const char *line) {
+    enum { MaximumSize = 64 * 1024 };
+    static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_lock(&mutex);
+    struct stat status;
+    if (!stat(LOG_FILE, &status) && status.st_size > MaximumSize) rename(LOG_FILE, LOG_FILE ".old");
+    FILE *file = fopen(LOG_FILE, "a");
+    if (file) {
+        time_t now = time(NULL);
+        struct tm local;
+        char text[32];
+        strftime(text, sizeof text, "%Y-%m-%d %H:%M:%S", localtime_r(&now, &local));
+        fprintf(file, "%s %s\n", text, line);
+        fclose(file);
+    }
+    pthread_mutex_unlock(&mutex);
+}
+
 void Log(const char *format, ...) {
     char line[400];
     va_list arguments;
@@ -35,6 +55,7 @@ void Log(const char *format, ...) {
     vsnprintf(line, sizeof line, format, arguments);
     va_end(arguments);
     syslog(LOG_NOTICE, "airpods: %s", line);
+    WriteToFile(line);
 }
 
 // ---- to the clients (the channel holds its mutex) ----

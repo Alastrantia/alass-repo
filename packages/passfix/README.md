@@ -30,7 +30,7 @@ Open a .pkpass file in Safari or Mail and touch **Add**. The tweak has no settin
 - A long Code 128 barcode has very thin lines. Some scanners cannot read it from the screen.
 - If the text is too long for lines, the tweak shows a PDF417 code with the same text.
 - New designs, such as Poster Generic, do not work if the pass has no older design.
-- There were only automatic tests. Nobody used this version on an iPhone yet.
+- The test on an iPhone used an Aztec code. For the codes with lines, there were only automatic tests.
 
 ## How it works
 

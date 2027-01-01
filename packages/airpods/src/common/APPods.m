@@ -118,7 +118,7 @@ NSString *APModeName(APMode mode) {
 }
 
 - (void)forget {
-    _isOpen = NO;
+    _isOpen = _hasAnswered = NO;
     _budsInEar = -1;
     _speechLevel = 0;
     _source = APSourceNone;
@@ -162,6 +162,12 @@ NSString *APModeName(APMode mode) {
     [_hub sendMessage:HubClose bytes:"" length:0];
 }
 
+- (void)note:(NSString *)text {
+    NSLog(@"airpods: %@", text);
+    NSData *bytes = [text dataUsingEncoding:NSUTF8StringEncoding];
+    [_hub sendMessage:HubNote bytes:bytes.bytes length:(int)bytes.length];
+}
+
 - (void)sayHello {
     [_hub sendMessage:HubSend bytes:Hello length:sizeof Hello];
     // They need a moment before they accept other packets.
@@ -184,6 +190,7 @@ NSString *APModeName(APMode mode) {
 
 - (void)hubDidDisappear {
     BOOL wasOpen = _isOpen;
+    _closeReason = 0; // the old reason is from a different channel
     [self forget];
     if (wasOpen) [self post:APPodsDidClose];
     [self postChange];
@@ -266,6 +273,7 @@ NSString *APModeName(APMode mode) {
     enum { PartHeadphones = 1, PartRight = 2, PartLeft = 4, PartCase = 8 };
     enum { StateCharging = 1, StateNotConnected = 4, StateOptimizedCharging = 5 };
     if (length < 1) return;
+    _hasAnswered = YES;
     for (int i = 0; i < data[0]; i++) {
         const uint8_t *entry = data + 1 + i * EntrySize;
         if (entry + EntrySize - 1 > data + length) break; // the last byte can be missing

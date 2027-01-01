@@ -3,13 +3,21 @@
 #include "log.h"
 #include "stack.h"
 #include <pthread.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define AIRPODS_PSM 0x1001 // the L2CAP port of the control channel
 
 // The first bytes of a packet: 04 00 04 00, then the operation (2 bytes).
-enum { PacketMark = 0x04, OperationSetting = 0x09, OperationRename = 0x1A };
+enum {
+    PacketMark = 0x04,
+    OperationSetting = 0x09,
+    OperationSource = 0x0E,
+    OperationRouting = 0x11, // another device wants the AirPods
+    OperationRename = 0x1A,
+    OperationDevices = 0x2E,
+};
 
 typedef struct Packet {
     struct Packet *next;
@@ -17,14 +25,15 @@ typedef struct Packet {
     uint8_t data[];
 } Packet;
 
-typedef enum { Down, Opening, Up } State;
+typedef enum { Down, Opening, Up, Closing } State;
 
 // The mutex protects all variables below. The stack can hold its own lock when it calls us, and we
 // lock the mutex then. Thus never take the lock of the stack while you hold the mutex.
 static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 static ChannelListener listener;
 static State state;
-static bool isFake; // a test opened the channel, there are no AirPods
+static bool isFake;             // a test opened the channel, there are no AirPods
+static bool closesAfterOpening; // see Close
 static ChannelID channel;
 static uint8_t address[6];
 static uint16_t maximumPacketSize;
@@ -89,7 +98,7 @@ static void Remember(const uint8_t *data, int length) {
 
 static void Reset(void) {
     state = Down;
-    isFake = isSending = false;
+    isFake = isSending = closesAfterOpening = false;
     channel = 0;
     Clear(&waiting);
     Clear(&received);
@@ -120,7 +129,22 @@ static void SetClosed(int reason) {
     if (!wasDown) BroadcastNumber(HubClosed, reason);
 }
 
+// Most problems come from other devices that use the same AirPods. Keep these packets in the log.
+static void LogDevices(const uint8_t *data, int length) {
+    enum { MaximumBytes = 48 };
+    if (length < 6 || data[0] != PacketMark) return;
+    int operation = data[4];
+    if (operation != OperationSource && operation != OperationRouting &&
+        operation != OperationDevices)
+        return;
+    char text[2 * MaximumBytes + 1] = "";
+    for (int i = 6; i < length && i < 6 + MaximumBytes; i++)
+        snprintf(text + 2 * (i - 6), 3, "%02x", data[i]);
+    Log("packet %#x: %s", operation, text);
+}
+
 static void Receive(const uint8_t *data, int length) {
+    LogDevices(data, length);
     Remember(data, length);
     listener.broadcast(-1, HubPacket, data, length);
 }
@@ -179,25 +203,44 @@ static const uint32_t security[][6] = {
 };
 enum { SecurityCount = sizeof security / sizeof *security };
 static int securityIndex;
+static bool isSecurityCorrect; // the AirPods accepted this one before
 
 static void SetFailed(int error) {
-    securityIndex = (securityIndex + 1) % SecurityCount;
+    if (!isSecurityCorrect) securityIndex = (securityIndex + 1) % SecurityCount;
     Reset();
     BroadcastNumber(HubFailed, error);
+}
+
+// The caller holds the lock of the stack, and the state is Closing.
+static void Disconnect(ChannelID target) {
+    int error = StackDisconnect(target);
+    if (!error) return; // the stack calls DidClose later
+    Log("cannot close the channel: %#x", error);
+    pthread_mutex_lock(&mutex);
+    SetClosed(error);
+    pthread_mutex_unlock(&mutex);
 }
 
 // The stack calls these three functions. It holds its own lock then.
 static void DidConnect(ChannelID id, uint16_t outMTU, uint16_t inMTU, int result) {
     Log("channel %#x: result %#x, packet size %d", id, result, outMTU);
     pthread_mutex_lock(&mutex);
+    bool mustClose = !result && closesAfterOpening;
     if (result) {
         SetFailed(result);
     } else {
+        isSecurityCorrect = true;
         channel = id;
-        SetOpen(outMTU);
+        if (mustClose)
+            state = Closing;
+        else
+            SetOpen(outMTU);
     }
     pthread_mutex_unlock(&mutex);
-    SendNext();
+    if (mustClose)
+        Disconnect(id);
+    else
+        SendNext();
 }
 
 static void DidClose(ChannelID id, int reason) {
@@ -213,9 +256,11 @@ static void DidReceive(ChannelID id, const uint8_t *data, uint16_t length) {
     pthread_mutex_unlock(&mutex);
 }
 
-static void Open(const uint8_t *newAddress) {
+static void Open(int client, const uint8_t *newAddress) {
     pthread_mutex_lock(&mutex);
     bool isFree = state == Down;
+    closesAfterOpening = false;
+    ChannelReplay(client); // if it is open already, this client does not know it
     if (isFree) {
         state = Opening;
         memcpy(address, newAddress, sizeof address);
@@ -242,17 +287,21 @@ static void Open(const uint8_t *newAddress) {
     }
 }
 
+// The stack cannot close a channel that is not open yet. Then DidConnect does it. If nobody closes
+// it, the channel holds the Bluetooth connection, and other devices cannot use the AirPods.
 static void Close(void) {
     pthread_mutex_lock(&mutex);
-    State oldState = state;
     bool wasFake = isFake;
     ChannelID target = channel;
+    bool isUp = state == Up && !wasFake;
     if (wasFake) SetClosed(0);
+    if (isUp) state = Closing;
+    if (state == Opening) closesAfterOpening = true;
     pthread_mutex_unlock(&mutex);
 
-    if (wasFake || oldState == Down) return;
+    if (!isUp) return;
     StackLock();
-    StackDisconnect(target);
+    Disconnect(target);
     StackUnlock();
 }
 
@@ -293,11 +342,13 @@ static void HandleFake(uint8_t type, const uint8_t *data, int length) {
 
 void ChannelHandle(int client, uint8_t type, const uint8_t *data, int length) {
     if (type == HubConnect && length == sizeof address) {
-        Open(data);
+        Open(client, data);
     } else if (type == HubClose) {
         Close();
     } else if (type == HubSend && length > 0) {
         Send(client, data, length);
+    } else if (type == HubNote) {
+        Log("%.*s", length, (const char *)data);
     } else {
         HandleFake(type, data, length);
     }

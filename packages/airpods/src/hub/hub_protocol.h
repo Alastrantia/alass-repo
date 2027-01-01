@@ -14,6 +14,7 @@ enum {
     HubConnect = 'C', // Open the control channel. Data: 6 bytes, the address.
     HubClose = 'X',   // Close the channel. No data.
     HubSend = 'S',    // Send one packet to the AirPods.
+    HubNote = 'N',    // Write a text to the log file of the hub.
 
     // For tests without AirPods. The hub acts as if the AirPods did this.
     HubFakeOpen = 'J',   // Data: the same as HubOpened.

@@ -1,6 +1,6 @@
 id = "dev.alass.airpods"
 name = "AirPods"
-version = "2.0"
+version = "2.1"
 section = "Tweaks"
 summary = "AirPods for iOS 6: battery levels, noise control, and an app with their settings."
 depends = ["mobilesubstrate", "firmware (>= 6.1.3)", "firmware (<< 7.0)"]

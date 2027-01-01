@@ -8,8 +8,15 @@
 
 // Right after they connect, iOS and the AirPods still set up music and calls. Wait for that.
 static const NSTimeInterval OpenDelay = 1;
-static const int MaximumOpenTries = 6;
-static const int MaximumReconnects = 3;             // in one minute
+static const int QuickOpenTries = 6;
+static const NSTimeInterval MaximumOpenPause = 30; // between two slow tries
+static const NSTimeInterval MaximumOpenTime = 15;  // the hub did not tell a result
+static const NSTimeInterval AnswerTime = 3;        // the AirPods need less than one second
+static const int MaximumHellos = 3;
+static const NSTimeInterval GoneDelay = 1;          // see devicesDidChange
+static const int MaximumReconnects = 3;             // without one of these pauses
+static const NSTimeInterval ReconnectPause = 600;   // after another device took them
+static const NSTimeInterval BudPause = 60;          // after a bud went into the case
 static const NSTimeInterval MaximumScreenWait = 30; // see showPopup
 
 static void After(NSTimeInterval seconds, dispatch_block_t block) {
@@ -20,7 +27,8 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     APPods *_pods;
     NSTimeInterval _startTime;
     NSString *_address; // the AirPods that Bluetooth reports as connected, or nil
-    int _openTries;
+    int _openTries;     // since the AirPods answered the last time
+    int _hellos;
     BOOL _wantsPopup, _waitsForScreen;
     NSTimeInterval _connectTime;
 
@@ -75,9 +83,17 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
 
 - (BluetoothDevice *)connectedAirPods {
     for (BluetoothDevice *device in [[SB(BluetoothManager) sharedInstance] connectedDevices]) {
-        if ([APModel modelWithProduct:[APModel productOfAddress:device.address]]) return device;
+        if ([APModel modelWithProduct:[self productOfDevice:device]]) return device;
     }
     return nil;
+}
+
+// iOS writes its list of devices again at each connection. If we cannot read it now, use the
+// product that we know.
+- (int)productOfDevice:(BluetoothDevice *)device {
+    int product = [APModel productOfAddress:device.address];
+    BOOL isKnown = [device.address isEqual:_pods.address];
+    return product || !isKnown ? product : _pods.product;
 }
 
 - (void)devicesDidChange {
@@ -86,58 +102,108 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     if (address == _address || [address isEqual:_address]) return;
     _address = address;
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
+    [NSObject cancelPreviousPerformRequestsWithTarget:_pods
+                                             selector:@selector(closeChannel)
+                                               object:nil];
     if (!address) {
         _wantsPopup = _waitsForScreen = NO;
-        if (_pods.isOpen) [_pods closeChannel];
+        [_pods note:@"Bluetooth: disconnected"];
+        // The list of iOS can be empty for a moment. Close the channel only if they do not return.
+        [_pods performSelector:@selector(closeChannel) withObject:nil afterDelay:GoneDelay];
         return;
     }
+    int product = [self productOfDevice:device];
     _pods.address = address;
     _pods.name = device.name;
-    _pods.product = [APModel productOfAddress:address];
-    NSLog(@"airpods: %@ connected, product %#x", address, _pods.product);
+    _pods.product = product;
+    [_pods note:[NSString stringWithFormat:@"Bluetooth: connected, product %#x", product]];
+    if (_pods.isOpen) {
+        [self performSelector:@selector(checkAnswer) withObject:nil afterDelay:AnswerTime];
+        return;
+    }
 
     _openTries = 0;
     _connectTime = CFAbsoluteTimeGetCurrent();
     _wantsPopup = !self.didJustStart && !_resumesMusic;
     APPreloadImages(_pods.product);
-    if (_pods.isOpen) return;
-    [self performSelector:@selector(openChannel) withObject:nil afterDelay:OpenDelay];
+    [self openChannelAfter:OpenDelay];
     // Show the popup without batteries if the channel does not open.
     [self performSelector:@selector(showPopup) withObject:nil afterDelay:7];
 }
 
+// The AirPods can refuse the channel for a long time while they switch between devices. Without the
+// channel, only the music works. So try as long as they are connected, but slower after some tries.
+- (void)openChannelAfter:(NSTimeInterval)delay {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self
+                                             selector:@selector(openChannel)
+                                               object:nil];
+    [self performSelector:@selector(openChannel) withObject:nil afterDelay:delay];
+}
+
+- (NSTimeInterval)pauseBeforeNextTry {
+    if (_openTries < QuickOpenTries) return 1.5;
+    return MIN(5 * (_openTries - QuickOpenTries + 1), MaximumOpenPause);
+}
+
 - (void)openChannel {
-    if (_pods.isOpen) return;
+    if (_pods.isOpen || !_address) return;
     _openTries++;
     [_pods openChannel];
+    // If BTServer starts again now, the request is lost.
+    [self openChannelAfter:MAX(MaximumOpenTime, self.pauseBeforeNextTry)];
 }
 
 - (void)channelDidFail {
-    NSLog(@"airpods: the channel did not open, try %d", _openTries);
-    if (_address && _openTries < MaximumOpenTries) {
-        [self performSelector:@selector(openChannel) withObject:nil afterDelay:1.5];
-    }
+    [_pods note:[NSString stringWithFormat:@"the channel did not open, try %d", _openTries]];
+    if (_address) [self openChannelAfter:self.pauseBeforeNextTry];
 }
 
 - (void)channelDidOpen {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self
+                                             selector:@selector(openChannel)
+                                               object:nil];
     BOOL isSimulated = !_address;
     if (isSimulated && !self.didJustStart) {
         _wantsPopup = YES;
         _connectTime = CFAbsoluteTimeGetCurrent();
         APPreloadImages(_pods.product);
     }
+    _hellos = 0;
+    [self greet];
+}
+
+- (void)greet {
+    _hellos++;
     [_pods sayHello];
     [self performSelector:@selector(claim) withObject:nil afterDelay:.6];
+    [self performSelector:@selector(checkAnswer) withObject:nil afterDelay:AnswerTime];
+}
+
+// Without an answer, we have no values and can show no controls. Then a new channel can help.
+- (void)checkAnswer {
+    if (!_pods.isOpen || !_address) return;
+    if (_pods.hasAnswered) {
+        _openTries = 0;
+        return;
+    }
+    [_pods note:[NSString stringWithFormat:@"no answer to greeting %d", _hellos]];
+    if (_hellos < MaximumHellos) {
+        [self greet];
+    } else {
+        [_pods closeChannel];
+    }
 }
 
 - (void)channelDidClose {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self
+                                             selector:@selector(checkAnswer)
+                                               object:nil];
     [self reconnectIfNecessary];
     [APPopup dismiss];
     _isPlayingHere = NO;
     if (!_address) return;
     // Bluetooth is still connected. Try to open the channel again.
-    _openTries = 0;
-    [self performSelector:@selector(openChannel) withObject:nil afterDelay:2];
+    [self openChannelAfter:MAX(2, self.pauseBeforeNextTry)];
 }
 
 // ---- the popup ----
@@ -167,8 +233,10 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
 // The app and the page in Settings have a button for this.
 - (void)observeRequests {
     int token;
-    notify_register_dispatch(APConnect, &token, dispatch_get_main_queue(),
-                             ^(int t) { [self connectAddress:[APModel lastUsedAddress:NULL]]; });
+    notify_register_dispatch(APConnect, &token, dispatch_get_main_queue(), ^(int t) {
+        _reconnects = 0; // the user decides
+        [self connectAddress:[APModel lastUsedAddress:NULL]];
+    });
     notify_register_dispatch(APDisconnect, &token, dispatch_get_main_queue(),
                              ^(int t) { [[self connectedAirPods] disconnect]; });
 }
@@ -212,6 +280,8 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     if (_isGivingWay) return;
     if (self.player.isPlaying) {
         [self claim];
+        // The user needs the controls now, do not wait for the next slow try.
+        if (_address && !_pods.isOpen && _openTries >= QuickOpenTries) [self openChannelAfter:0];
     } else {
         _pauseTime = CFAbsoluteTimeGetCurrent();
     }
@@ -248,13 +318,18 @@ static void After(NSTimeInterval seconds, dispatch_block_t block) {
     NSString *address = _address ?: _pods.address;
     if (!address || !(lostPlace || lostMainBud)) return;
 
-    // Do not fight if the owner really wants to use them with another device.
-    if (now - _reconnectTime > 60) _reconnects = 0;
-    if (_reconnects >= MaximumReconnects) return;
+    // Do not fight with another device that always comes back. Both would lose the sound again and
+    // again, and nobody could use the AirPods.
+    if (now - _reconnectTime > (lostPlace ? ReconnectPause : BudPause)) _reconnects = 0;
+    if (_reconnects >= MaximumReconnects) {
+        [_pods note:@"another device always takes the AirPods, stop"];
+        return;
+    }
     _reconnects++;
     _reconnectTime = now;
     _resumesMusic = wasPlaying;
-    NSLog(@"airpods: disconnected (%d), connect again, try %d", _pods.closeReason, _reconnects);
+    [_pods note:[NSString stringWithFormat:@"disconnected (%d), connect again, try %d",
+                                           _pods.closeReason, _reconnects]];
     After(1.2, ^{
         [self connectAddress:address];
         _resumeChecks = 0;

@@ -46,6 +46,14 @@ Use the alass repo in Cydia. See [INSTALL.md](../../INSTALL.md). The tweak needs
 3. To change the mode later, press the home button two times. Then swipe to the right until you see the buttons.
 4. For all other settings, open the app **AirPods**.
 
+## If the controls are missing
+
+Other devices of the same owner can take the AirPods away. The tweak connects again three times, then the other device keeps them. To get them back, open the app **AirPods** and touch the button to connect.
+
+To stop this, change a setting on the other iPhone, iPad or Mac. Connect the AirPods there and open their Bluetooth settings. Set **Connect to This iPhone** to **When Last Connected to This iPhone**.
+
+If the problem stays, open an issue and add the file `/var/tmp/dev.alass.airpods.log`. It contains the connections of the last days, and the Bluetooth addresses of your devices.
+
 ## How it works
 
 AirPods use a special Bluetooth channel for their features, and iOS 6 has no function to open it. A small part of the tweak is in the Bluetooth program of iOS (`BTServer`) and opens this channel. The other parts are in the home screen, in the Settings app and in the app **AirPods**.

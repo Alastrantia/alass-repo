@@ -38,10 +38,10 @@ SHA256: 5801dbc468aafb01a639e60577c0ec1dfcc818e29e84801611862632a27c4992
 
 Package: dev.alass.airpods
 Name: AirPods
-Version: 2.0
+Version: 2.1
 Architecture: iphoneos-arm
 Section: Tweaks
-Installed-Size: 804
+Installed-Size: 773
 Depends: mobilesubstrate, firmware (>= 6.1.3), firmware (<< 7.0)
 Maintainer: Alastrantia
 Author: Alastrantia
@@ -49,11 +49,11 @@ Homepage: https://github.com/Alastrantia/alass-repo
 Depiction: https://alastrantia.github.io/alass-repo/airpods/
 Icon: file:///Applications/AirPods.app/Icon@2x.png
 Description: AirPods for iOS 6: battery levels, noise control, and an app with their settings.
-Filename: debs/dev.alass.airpods_2.0_iphoneos-arm.deb
-Size: 513298
-MD5sum: 5ddfc9b8d6b5296ab36910f3b3cf44fb
-SHA1: 863eabddb0ef737e72834cc42291bc5ea5cc93cd
-SHA256: 8fa1fa69b633f95aac0ec4b8f17c0f358392a8499466995cebf0d56285077fa0
+Filename: debs/dev.alass.airpods_2.1_iphoneos-arm.deb
+Size: 515962
+MD5sum: 6b28657478660b7ed5b9d4d174e6a958
+SHA1: 06ba530588dbf433c4487f5f99697a5af2ee50e2
+SHA256: 4cb61aa8280abc9be81972a4bef4194ab88f66c6b9cc56ee7be1a211b4a158a7
 
 Package: dev.alass.airplayfix
 Name: AirPlayFix

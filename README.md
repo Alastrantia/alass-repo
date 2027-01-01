@@ -23,6 +23,6 @@ These packages give an old iPhone some of the features of a new one. They are fo
 - [tests/README.md](tests/README.md): most tests do not need an iPhone.
 - [CREDITS.md](CREDITS.md): the projects that helped.
 
-All packages except PassFix work on an iPhone 4 with iOS 6.1.3. PassFix is new, and nobody used it on a phone yet. For the iPhone 4S and the iPhone 5, there are only automatic tests: nobody used the packages on these phones yet.
+All packages work on an iPhone 4 with iOS 6.1.3. For the iPhone 4S and the iPhone 5, there are only automatic tests: nobody used the packages on these phones yet.
 
 This repo is AI generated, with Claude. It is not from Apple, Anthropic or Google.

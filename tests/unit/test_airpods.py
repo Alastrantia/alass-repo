@@ -17,12 +17,13 @@ import time
 import pytest
 
 from package import ROOT
-from programs import compile_for_mac
+from programs import CACHE, compile_for_mac
 
 HUB = "packages/airpods/src/hub"
 COMMON = "packages/airpods/src/common"
 SPRINGBOARD = "packages/airpods/src/springboard"
 SOCKET = "hub.sock"  # in the folder where the program runs
+LOG = CACHE / "hub.log"
 SOCKET_FLAG = f'-DHUB_SOCKET="{SOCKET}"'
 ADDRESS = "00:00:00:00:20:14"  # simulated AirPods Pro 2, see productOfAddress: in APModel.m
 OFF, CANCELLATION, TRANSPARENCY, ADAPTIVE = 1, 2, 3, 4
@@ -169,7 +170,7 @@ def hub(tmp_path_factory):
     """Load the hub into this process. It starts its server immediately, in the current folder."""
     path = compile_for_mac("hub", [f"{HUB}/channel.c", f"{HUB}/server.c", f"{HUB}/media_time.c",
                                    "tests/unit/programs/fake_stack.c"],
-                           SOCKET_FLAG, "-shared", headers=[HUB])
+                           SOCKET_FLAG, f'-DLOG_FILE="{LOG}"', "-shared", headers=[HUB])
     folder, old_folder = tmp_path_factory.mktemp("hub"), os.getcwd()
     os.chdir(folder)
     library = ctypes.CDLL(str(path))
@@ -629,6 +630,170 @@ def test_the_music_is_quiet_while_the_user_speaks(stack, phone):
     phone.wait_quietly(1.2)
     phone.do("later 0")
     assert phone.state["volume"] == pytest.approx(.5, abs=.01)
+
+
+# ---- AirPods that switch between devices ----
+
+class AirPods:
+    """Simulated AirPods: they answer like real ones while the tweak in "SpringBoard" runs."""
+
+    def __init__(self, stack, client):
+        self.stack, self.client = stack, client
+        self.refuses = self.is_silent = self.is_open = False
+        self.opened = stack.connect_count  # the requests that got an answer
+        self.read = len(stack.sent())  # the packets that they read
+
+    def answer(self):
+        if self.stack.connect_count > self.opened:
+            self.opened = self.stack.connect_count
+            self.is_open = not self.refuses
+            self.stack.library.FakeConnected(0x2D0 if self.refuses else 0)
+        for packet in self.stack.sent()[self.read:]:
+            self.read += 1
+            self.stack.library.FakeWritten()
+            if packet == SEND_ALL_VALUES and not self.is_silent:
+                self.stack.receive(*packets("pro2"))
+
+    def close(self, reason):
+        self.is_open = False
+        self.stack.library.FakeClosed(reason)
+
+    def run(self, seconds, until=lambda: False):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end and not until():
+            self.answer()
+            self.client.wait_quietly(.02)
+        return until()
+
+    def has_controls(self):
+        return self.client.state.get("isOpen") and len(self.client.state["modes"]) > 1
+
+
+@pytest.fixture
+def airpods(stack, hub, pods_program):
+    client = Pods(pods_program, hub[1], "springboard")
+    client.do("later 20")
+    simulation = AirPods(stack, client)
+    yield simulation
+    simulation.close(0)
+    client.stop()
+    assert stack.calls_without_lock == 0
+
+
+def test_the_controls_come_back_after_many_refused_channels(airpods):
+    """While the AirPods switch between devices, they can refuse the channel for a long time."""
+    airpods.refuses = True
+    airpods.client.do("bluetooth on")
+    airpods.run(14)
+    airpods.refuses = False
+    assert airpods.run(12, airpods.has_controls)
+
+
+def test_the_controls_come_back_if_the_airpods_did_not_answer(airpods):
+    """The channel is open, but the AirPods were busy and ignored the first packets."""
+    airpods.is_silent = True
+    airpods.client.do("bluetooth on")
+    airpods.run(2.5)
+    assert airpods.client.state["isOpen"] and not airpods.has_controls()
+    airpods.is_silent = False
+    assert airpods.run(12, airpods.has_controls)
+
+
+def test_does_not_fight_without_end(airpods):
+    """A device that always comes back wins. Else both lose the sound again and again."""
+    for _ in range(8):
+        airpods.client.do("bluetooth on")
+        assert airpods.run(5, airpods.has_controls)
+        airpods.client.do("play")
+        airpods.client.do("later 40")  # they play for 40 seconds, then the other device comes
+        airpods.close(NO_ROOM)
+        airpods.run(1, lambda: not airpods.client.state["isOpen"])
+        airpods.client.do("bluetooth off")
+        airpods.client.do("pause")
+        airpods.run(1.4)
+    airpods.client.do("later 0")
+    assert airpods.client.state["connectRequests"] <= 3
+
+
+def test_a_bud_in_the_case_is_not_a_fight(airpods):
+    for number in range(1, 6):
+        airpods.client.do("bluetooth on")
+        assert airpods.run(5, airpods.has_controls)
+        airpods.stack.receive(bytes.fromhex("0400040006000002"))
+        airpods.run(.1)
+        airpods.client.do("later 61")
+        airpods.close(POWER_OFF)
+        airpods.run(1, lambda: not airpods.client.state["isOpen"])
+        airpods.client.do("bluetooth off")
+        airpods.run(1.4)
+        airpods.client.do("later 0")
+        assert airpods.client.state["connectRequests"] == number
+
+
+def test_asks_again_if_the_hub_does_not_answer(pods_program, tmp_path):
+    """If BTServer starts again at this moment, the request is lost."""
+    old_folder = os.getcwd()
+    os.chdir(tmp_path)
+    server = socket.socket(socket.AF_UNIX)
+    server.bind(SOCKET)
+    os.chdir(old_folder)
+    server.listen()
+    client = Pods(pods_program, tmp_path, "springboard")
+    connection, _ = server.accept()
+    connection.settimeout(20)
+    try:
+        client.do("bluetooth on")
+        received = b""
+        while received.count(b"C\x06\x00") < 2:
+            received += connection.recv(4096)
+    finally:
+        client.stop()
+        connection.close()
+        server.close()
+
+
+def test_the_log_shows_the_other_devices(airpods):
+    LOG.unlink(missing_ok=True)
+    airpods.client.do("bluetooth on")
+    assert airpods.run(5, airpods.has_controls)
+    airpods.stack.receive(source("AABBCCDDEEFF", 2))
+    airpods.run(.2)
+    text = LOG.read_text()
+    assert "Bluetooth: connected, product 0x2014" in text
+    assert "packet 0xe: ffeeddccbbaa02" in text
+
+
+def test_a_short_gap_in_the_list_of_devices_closes_nothing(airpods):
+    airpods.client.do("bluetooth on")
+    assert airpods.run(5, airpods.has_controls)
+    before = airpods.stack.disconnect_count
+    airpods.client.do("bluetooth off")
+    airpods.run(.2)
+    airpods.client.do("bluetooth on")
+    airpods.run(2)
+    assert airpods.stack.disconnect_count == before
+    assert airpods.has_controls()
+
+
+def test_closes_the_channel_when_the_user_disconnects(airpods):
+    """An open channel holds the Bluetooth connection. Then the AirPods are not free for others."""
+    airpods.client.do("bluetooth on")
+    assert airpods.run(5, airpods.has_controls)
+    before = airpods.stack.disconnect_count
+    airpods.client.do("bluetooth off")
+    assert airpods.run(4, lambda: airpods.stack.disconnect_count == before + 1)
+
+
+def test_a_channel_that_opens_too_late_closes_again(airpods):
+    """The stack refuses to close a channel that is not open yet."""
+    airpods.client.do("bluetooth on")
+    airpods.client.wait_quietly(1.3)
+    assert airpods.stack.connect_count == airpods.opened + 1
+    airpods.client.do("bluetooth off")
+    airpods.client.wait_quietly(1.5)
+    before = airpods.stack.disconnect_count
+    airpods.answer()
+    assert airpods.run(1, lambda: airpods.stack.disconnect_count == before + 1)
 
 
 # ---- the time stamps of the music ----

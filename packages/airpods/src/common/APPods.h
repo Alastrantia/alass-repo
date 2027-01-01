@@ -78,7 +78,11 @@ extern NSString *const APPodsDevicesDidChange; // another device connected or di
 @property (nonatomic, readonly) int closeReason;
 - (void)openChannel;
 - (void)closeChannel;
+- (void)note:(NSString *)text; // write a line to the log file of the hub
 - (void)sayHello; // do this when the channel is open; then the AirPods send their values
+
+// Did the AirPods send values since the channel opened? If they are busy, they ignore `sayHello`.
+@property (nonatomic, readonly) BOOL hasAnswered;
 
 // Values
 @property (nonatomic, readonly) NSString *modelNumber, *serialNumber, *firmware;
